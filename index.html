@@ -1,0 +1,2643 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Invitación Digital | Mis XV Años</title>
+
+    <!-- Fuentes elegantes de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Iconos vectoriales modernos (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Librería ligera para generar código QR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Estilos separados -->
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+    <!-- Pantalla de invitación expirada (más de 2 días después del evento) -->
+    <div class="expired-overlay" id="expiredOverlay" role="dialog" aria-label="Invitación expirada">
+        <div class="expired-icon"><i data-lucide="calendar-x" width="32" height="32"></i></div>
+        <h1>Esta invitación ha expirado</h1>
+        <p id="expiredMessage">El evento concluyó hace más de 2 días y este enlace ya no se encuentra disponible.
+            ¡Gracias por haber sido parte de este momento especial!</p>
+        <button class="admin-trigger" id="expiredAdminBtn" type="button"
+            style="display: none; border-color: rgba(255,255,255,0.28); color: #e8dfd0;">
+            <i data-lucide="settings" width="13" height="13"></i><span>Administrador</span>
+        </button>
+    </div>
+
+    <!-- Audio de fondo -->
+    <audio id="bgMusic" loop preload="auto">
+        <source id="musicSource"
+            src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-piano-112191.mp3"
+            type="audio/mpeg">
+    </audio>
+
+    <!-- Portada de bienvenida -->
+    <div class="cover-overlay" id="cover">
+        <div class="cover-icon"><i data-lucide="sparkles" width="26" height="26"></i></div>
+        <p class="cover-subtitle" id="coverSubtitle">Estás invitado a</p>
+        <h1 class="cover-title" id="coverTitle">Mis XV Años<br>Sofía</h1>
+        <div class="cover-guest">
+            <i data-lucide="users" width="17" height="17"></i>
+            <span id="coverGuestLabel">Familia Invitada • 2 pases</span>
+        </div>
+        <button class="btn" id="openBtn">
+            <i data-lucide="mail-open" width="18" height="18"></i>
+            <span>Abrir invitación</span>
+        </button>
+    </div>
+
+    <!-- Contenido principal -->
+    <main class="container" id="mainContainer">
+        <!-- Contenedor de fondos apilados continuos (1 a 4 imágenes unidas con movimiento al hacer scroll) -->
+        <div class="page-bg-wrapper" id="pageBgWrapper" aria-hidden="true">
+            <div class="page-bg-strip" id="pageBgStrip"></div>
+            <div class="page-bg-veils"></div>
+        </div>
+
+        <!-- Reproductor superior con gráfica de ondas -->
+        <div class="top-player" id="topPlayer">
+            <button class="top-play-btn" id="topPlayBtn" type="button" aria-label="Reproducir o pausar música">
+                <i data-lucide="play" id="topPlayIcon" width="20" height="20"></i>
+                <span class="top-player-label" id="topPlayLabel">Música</span>
+            </button>
+            <div class="waveform-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+            </div>
+        </div>
+        <!-- Host oculto para reproducir audio de YouTube -->
+        <div id="ytAudioHost">
+            <div id="ytPlayer"></div>
+        </div>
+
+        <header class="hero">
+            <p class="eyebrow"><i data-lucide="crown" width="15" height="15"></i><span id="heroEyebrow">Acompáñanos a
+                    celebrar</span></p>
+            <h1 id="heroName">Sofía</h1>
+            <p class="date-pill"><i data-lucide="calendar-heart" width="16" height="16"></i><span id="heroDate">20 DE
+                    JUNIO • 2027</span></p>
+            <img id="heroCharImg" class="character-sticker hero-char" alt="Personaje" style="display: none;" />
+        </header>
+
+        <section class="section" id="quoteSection">
+            <div class="icon-circle" style="width: 42px; height: 42px; margin-bottom: 10px;"><i data-lucide="heart"
+                    width="20" height="20"></i></div>
+            <p class="quote" id="quoteText">“Hay momentos en la vida que son especiales por sí solos, pero compartirlos
+                con las personas que amamos los hace inolvidables.”</p>
+        </section>
+
+        <!-- NUEVA SECCIÓN: Papás, Abuelos y Padrinos -->
+        <section class="section" id="familySection">
+            <div class="section-header">
+                <div class="icon-circle"><i data-lucide="users" width="24" height="24"></i></div>
+                <h2 class="section-title" id="familySectionTitle">Con la bendición de</h2>
+            </div>
+            <div class="divider"></div>
+            <div class="card">
+                <div class="family-group" id="familyParentsBox">
+                    <h3 id="familyParentsTitle">Mis Padres</h3>
+                    <p id="familyParentsNames"></p>
+                </div>
+                <div class="family-group" id="familyGrandparentsMBox">
+                    <h3 id="familyGrandparentsMTitle">Abuelos Maternos</h3>
+                    <p id="familyGrandparentsMNames"></p>
+                </div>
+                <div class="family-group" id="familyGrandparentsPBox">
+                    <h3 id="familyGrandparentsPTitle">Abuelos Paternos</h3>
+                    <p id="familyGrandparentsPNames"></p>
+                </div>
+                <div class="family-group" id="familyGodparentsBox">
+                    <h3 id="familyGodparentsTitle">Mis Padrinos</h3>
+                    <p id="familyGodparentsNames"></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="countdownSection">
+            <div class="card">
+                <div class="section-header">
+                    <div class="icon-circle"><i data-lucide="hourglass" width="24" height="24"></i></div>
+                    <h2 class="section-title">Falta muy poco</h2>
+                </div>
+                <div class="divider"></div>
+                <div class="countdown" id="countdown">
+                    <div class="time-box"><span id="days">00</span><small>Días</small></div>
+                    <div class="time-box"><span id="hours">00</span><small>Hrs</small></div>
+                    <div class="time-box"><span id="minutes">00</span><small>Min</small></div>
+                    <div class="time-box"><span id="seconds">00</span><small>Seg</small></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="locationsSection">
+            <div class="section-header">
+                <h2 class="section-title">¿Dónde y cuándo?</h2>
+            </div>
+            <div class="divider"></div>
+
+            <div class="card" id="ceremonyCard">
+                <div class="icon-circle"><i data-lucide="church" width="24" height="24"></i></div>
+                <h3 class="serif" style="font-size: 1.7rem;">Ceremonia Religiosa</h3>
+                <div class="location-photo-box" id="ceremonyPhotoBox">
+                    <img id="ceremonyPhotoImg" class="location-photo" alt="Foto de la iglesia" />
+                </div>
+                <p class="event-time"><i data-lucide="clock" width="16" height="16"></i><span id="ceremonyTime">6:00
+                        PM</span></p>
+                <p class="event-address" id="ceremonyAddress">Parroquia Principal<br>Calle 20 x 21, Centro</p>
+                <a class="btn btn-outline" id="ceremonyMapBtn" href="https://maps.google.com/?q=Merida+Yucatan"
+                    target="_blank" rel="noopener">
+                    <i data-lucide="map-pin" width="17" height="17"></i><span>Ver en Google Maps</span>
+                </a>
+            </div>
+
+            <div class="card" id="receptionCard">
+                <div class="icon-circle"><i data-lucide="party-popper" width="24" height="24"></i></div>
+                <h3 class="serif" style="font-size: 1.7rem;">Recepción</h3>
+                <div class="location-photo-box" id="receptionPhotoBox">
+                    <img id="receptionPhotoImg" class="location-photo" alt="Foto del lugar de recepción" />
+                </div>
+                <p class="event-time"><i data-lucide="clock" width="16" height="16"></i><span id="receptionTime">8:00
+                        PM</span></p>
+                <p class="event-address" id="receptionAddress">Salón de Eventos El Jardín<br>Av. Principal #123</p>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <a class="btn btn-outline" id="receptionMapBtn" href="https://maps.google.com/?q=Merida+Yucatan"
+                        target="_blank" rel="noopener">
+                        <i data-lucide="map-pin" width="17" height="17"></i><span>Ver en Google Maps</span>
+                    </a>
+                    <button class="btn" id="calendarBtn" type="button">
+                        <i data-lucide="calendar-plus" width="17" height="17"></i><span>Guardar en calendario</span>
+                    </button>
+                </div>
+                <img id="receptionCharImg" class="character-sticker" alt="Personaje" style="display: none;" />
+            </div>
+        </section>
+
+        <section class="section" id="itinerarySection">
+            <div class="section-header">
+                <div class="icon-circle"><i data-lucide="list-ordered" width="24" height="24"></i></div>
+                <h2 class="section-title">Itinerario</h2>
+            </div>
+            <div class="divider"></div>
+            <div class="card">
+                <div class="timeline" id="itineraryTimeline"></div>
+            </div>
+        </section>
+
+        <section class="section" id="infoGridSection">
+            <div class="info-grid">
+                <div class="info-mini">
+                    <div class="icon-circle" style="width: 44px; height: 44px;"><i data-lucide="shirt" width="20"
+                            height="20"></i></div>
+                    <h3>Vestimenta</h3>
+                    <p id="dressCodeText"><strong>Formal</strong><br>Reservar el color dorado para la festejada.</p>
+                </div>
+                <div class="info-mini">
+                    <div class="icon-circle" style="width: 44px; height: 44px;"><i data-lucide="gift" width="20"
+                            height="20"></i></div>
+                    <h3>Regalos</h3>
+                    <p id="giftsText">Tu presencia es mi mejor regalo. Tendremos lluvia de sobres.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="gallerySection">
+            <div class="section-header">
+                <div class="icon-circle"><i data-lucide="images" width="24" height="24"></i></div>
+                <h2 class="section-title">Galería de Fotos</h2>
+            </div>
+            <div class="divider"></div>
+            <div class="card">
+                <div class="gallery-grid" id="galleryGrid"></div>
+            </div>
+        </section>
+
+        <section class="section" id="giftRegistrySection">
+            <div class="section-header">
+                <div class="icon-circle"><i data-lucide="gift" width="24" height="24"></i></div>
+                <h2 class="section-title">Mesa de Regalos</h2>
+            </div>
+            <div class="divider"></div>
+            <div class="card">
+                <p style="font-size: 0.92rem; color: var(--text-muted);" id="giftRegistryMessage">
+                    Tu presencia es nuestro mejor regalo. Si deseas tener un detalle, aquí te dejamos algunas opciones:
+                </p>
+                <div class="bank-box" id="giftBankBox" style="display: none;">
+                    <p style="font-weight: 600; color: var(--text-main);" id="giftBankInfo"></p>
+                    <p class="bank-clabe" id="giftBankClabe"></p>
+                    <button class="btn btn-outline" id="copyClabeBtn" type="button"
+                        style="padding: 8px 18px; font-size: 0.8rem;">
+                        <i data-lucide="copy" width="14" height="14"></i><span>Copiar CLABE</span>
+                    </button>
+                </div>
+                <div class="gift-links" id="giftLinksContainer"></div>
+            </div>
+        </section>
+
+        <section class="section" id="rsvp">
+            <div class="section-header">
+                <div class="icon-circle"><i data-lucide="clipboard-check" width="24" height="24"></i></div>
+                <h2 class="section-title">Confirma tu asistencia</h2>
+            </div>
+            <div class="divider"></div>
+
+            <div class="card" id="rsvpFormCard">
+                <p class="rsvp-deadline-text" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 18px;">
+                    Favor de confirmar antes del <strong id="rsvpDeadline">10 de junio</strong>.
+                </p>
+                <form class="rsvp-form" id="rsvpForm">
+                    <div class="form-group">
+                        <label for="guestName"><i data-lucide="user" width="15" height="15"></i> Nombre o
+                            Familia</label>
+                        <input type="text" id="guestName" required placeholder="Ej. Familia Pérez" />
+                    </div>
+                    <div class="form-group">
+                        <label><i data-lucide="help-circle" width="15" height="15"></i> ¿Nos acompañarán?</label>
+                        <div class="radio-group">
+                            <label class="radio-option active" id="optYes"><input type="radio" name="attendance"
+                                    value="yes" checked /><i data-lucide="check-circle-2" width="16" height="16"></i> Sí
+                                asistiré</label>
+                            <label class="radio-option" id="optNo"><input type="radio" name="attendance" value="no" /><i
+                                    data-lucide="x-circle" width="16" height="16"></i> No podré asistir</label>
+                        </div>
+                    </div>
+                    <div class="form-group" id="passesGroup">
+                        <label for="passesSelect"><i data-lucide="ticket" width="15" height="15"></i> Número de pases a
+                            confirmar</label>
+                        <select id="passesSelect"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="guestMessage"><i data-lucide="message-square-heart" width="15" height="15"></i>
+                            Mensaje para la festejada (opcional)</label>
+                        <textarea id="guestMessage" rows="3" placeholder="Escribe tus buenos deseos..."></textarea>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;"><i data-lucide="send" width="17"
+                            height="17"></i><span>Confirmar asistencia</span></button>
+                </form>
+            </div>
+
+            <div class="card pass-card" id="passCard">
+                <span class="badge" id="passBadge"><i data-lucide="check-circle-2" width="15" height="15"></i>
+                    Asistencia confirmada</span>
+                <h3 class="serif" style="font-size: 1.9rem;" id="passGuestName">Familia Invitada</h3>
+                <p style="font-size: 0.92rem; color: var(--text-muted); margin-top: 6px;" id="passDetails">Pases
+                    confirmados: 2</p>
+                <div id="qrcode"></div>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 16px;" id="passHint">Presenta este
+                    código QR en la entrada del evento.</p>
+                <button class="btn btn-whatsapp" id="sendRsvpWhatsappBtn" type="button"
+                    style="width: 100%; margin-bottom: 10px; display: none;">
+                    <i data-lucide="message-circle" width="17" height="17"></i><span>Enviar confirmación por
+                        WhatsApp</span>
+                </button>
+                <button class="btn btn-outline" id="editRsvpBtn" type="button" style="width: 100%;"><i
+                        data-lucide="pencil" width="16" height="16"></i><span>Modificar confirmación</span></button>
+            </div>
+        </section>
+
+        <footer>
+            <i data-lucide="sparkles" width="18" height="18" style="color: var(--primary);"></i>
+            <p>Con mucho cariño • ¡Te esperamos!</p>
+            <button class="admin-trigger" id="openAdminBtn" type="button" style="display: none;"><i
+                    data-lucide="settings" width="13" height="13"></i><span>Personalizar</span></button>
+        </footer>
+    </main>
+
+    <!-- Visor Lightbox para Galería -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-label="Visor de foto">
+        <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Cerrar foto"><i data-lucide="x"
+                width="22" height="22"></i></button>
+        <button class="lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="Foto anterior"><i
+                data-lucide="chevron-left" width="24" height="24"></i></button>
+        <img class="lightbox-img" id="lightboxImg" src="" alt="Foto ampliada" />
+        <button class="lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="Siguiente foto"><i
+                data-lucide="chevron-right" width="24" height="24"></i></button>
+        <div class="lightbox-counter" id="lightboxCounter">1 / 1</div>
+    </div>
+
+    <!-- Botón flotante de música -->
+    <button class="music-btn" id="musicBtn" aria-label="Reproducir o pausar música"><i data-lucide="music"
+            id="musicIcon" width="22" height="22"></i></button>
+
+    <!-- Panel de Configuración GRANDE DIVIDIDO -->
+    <div class="admin-backdrop" id="adminBackdrop">
+        <div class="admin-studio" role="dialog" aria-label="Estudio de personalización">
+            <aside class="admin-drawer">
+                <div class="admin-header">
+                    <h3><i data-lucide="sliders-horizontal" width="20" height="20"></i> Configurar Invitación</h3>
+                    <button class="admin-close" id="closeAdminBtn" type="button" aria-label="Cerrar panel"><i
+                            data-lucide="x" width="20" height="20"></i></button>
+                </div>
+
+                <div class="admin-body">
+                    <div class="pin-gate" id="pinGate">
+                        <i data-lucide="lock" width="40" height="40" style="margin: 0 auto; color: #8e6e3e;"></i>
+                        <h4 style="font-size: 1.2rem;">Acceso de Administrador</h4>
+                        <p style="font-size: 0.95rem; color: #6e655b;">Ingresa tu PIN para editar la invitación y
+                            guardar en Firebase.</p>
+                        <div class="admin-field" style="text-align: left;"><input type="password" id="pinInput"
+                                placeholder="PIN (por defecto: 1234)" inputmode="numeric" /></div>
+                        <button class="btn" id="unlockAdminBtn" type="button"
+                            style="width: 100%; font-size: 0.96rem;"><i data-lucide="unlock" width="18"
+                                height="18"></i><span>Entrar al panel</span></button>
+                        <p class="admin-status error" id="pinError"></p>
+                    </div>
+
+                    <div id="adminFormWrap" style="display: none;">
+
+                        <!-- Categoría 1: Eventos y Enlaces -->
+                        <details class="admin-cat" open>
+                            <summary>
+                                <span class="admin-cat-title"><i data-lucide="folder-kanban" width="18" height="18"></i>
+                                    Eventos y Enlaces</span>
+                                <i data-lucide="chevron-down" class="admin-cat-arrow" width="18" height="18"></i>
+                            </summary>
+                            <div class="admin-cat-content">
+                                <div class="admin-box">
+                                    <p class="upload-hint" style="margin-bottom: 4px;">Haz clic en una invitación para
+                                        editarla, o en × para eliminarla:</p>
+                                    <div class="saved-events-list" id="savedEventsList"></div>
+                                </div>
+                                <div class="admin-box">
+                                    <div class="admin-field" style="margin-bottom: 8px;">
+                                        <label for="cfgEventId">ID del evento (sin espacios, ej: boda-ana-luis)</label>
+                                        <div style="display: flex; gap: 6px;">
+                                            <input type="text" id="cfgEventId" placeholder="xv-sofia" />
+                                            <button class="btn" id="switchEventBtn" type="button"
+                                                style="padding: 10px 14px; font-size: 0.86rem; white-space: nowrap;">Cargar
+                                                / Crear</button>
+                                        </div>
+                                    </div>
+                                    <p class="upload-hint">URL del evento: <strong id="currentEventUrlLabel"></strong>
+                                    </p>
+                                </div>
+                                <div class="admin-box">
+                                    <label
+                                        style="display:block; font-size:0.92rem; font-weight:700; margin-bottom:8px; color:#3c342d;">Generador
+                                        de enlaces por familia</label>
+                                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
+                                        <div class="admin-field" style="margin-bottom: 0;"><label
+                                                for="genFamilyName">Familia o invitado</label><input type="text"
+                                                id="genFamilyName" placeholder="Ej. Familia Pérez" /></div>
+                                        <div class="admin-field" style="margin-bottom: 0;"><label
+                                                for="genPasses">Pases</label><input type="number" id="genPasses" min="1"
+                                                max="20" value="2" /></div>
+                                    </div>
+                                    <div class="generated-link-box" id="generatedLinkText"></div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                        <button class="btn btn-outline" id="copyGenLinkBtn" type="button"
+                                            style="padding: 10px 12px; font-size: 0.86rem;"><i data-lucide="copy"
+                                                width="16" height="16"></i><span>Copiar link</span></button>
+                                        <button class="btn btn-whatsapp" id="sendWhatsappBtn" type="button"
+                                            style="padding: 10px 12px; font-size: 0.86rem;"><i
+                                                data-lucide="message-circle" width="16"
+                                                height="16"></i><span>WhatsApp</span></button>
+                                    </div>
+                                </div>
+
+                                <div class="admin-box">
+                                    <label
+                                        style="display:block; font-size:0.92rem; font-weight:700; margin-bottom:8px; color:#3c342d;">
+                                        WhatsApp del organizador (para recibir confirmaciones)
+                                    </label>
+                                    <div class="admin-field" style="margin-bottom: 8px;">
+                                        <label for="cfgOrganizerWhatsapp">Número a 10 dígitos (ej. 9991234567)</label>
+                                        <input type="text" id="cfgOrganizerWhatsapp" placeholder="9991234567"
+                                            inputmode="numeric" />
+                                    </div>
+                                    <p class="upload-hint">Cuando el invitado confirme, aparecerá un botón para enviarte
+                                        su respuesta a este WhatsApp.</p>
+                                </div>
+
+                                <div class="admin-box">
+                                    <label class="toggle-item" style="margin-bottom: 10px;">
+                                        <input type="checkbox" id="cfgOpenInvite" />
+                                        Permitir invitación abierta (un solo link para todos)
+                                    </label>
+                                    <div class="admin-field" style="margin-bottom: 8px;">
+                                        <label for="cfgOpenInviteMaxPasses">Máximo de pases por invitado (en link
+                                            abierto)</label>
+                                        <input type="number" id="cfgOpenInviteMaxPasses" min="1" max="20" value="5" />
+                                    </div>
+                                    <button class="btn btn-outline" id="copyGeneralLinkBtn" type="button"
+                                        style="width: 100%; padding: 9px 12px; font-size: 0.85rem;">
+                                        <i data-lucide="copy" width="15" height="15"></i><span>Copiar link
+                                            general</span>
+                                    </button>
+                                </div>
+
+                                <div class="admin-box">
+                                    <label
+                                        style="display:block; font-size:0.92rem; font-weight:700; margin-bottom:6px; color:#3c342d;">
+                                        Lista masiva de invitados
+                                    </label>
+                                    <p class="upload-hint" style="margin-bottom: 8px;">
+                                        Pega tu lista (una familia por renglón). Ejemplo:<br>
+                                        <strong>Familia Pérez, 4</strong><br>
+                                        <strong>Familia López - 2</strong>
+                                    </p>
+                                    <div class="admin-field" style="margin-bottom: 8px;">
+                                        <textarea id="bulkGuestsInput" rows="4"
+                                            placeholder="Familia Pérez, 4&#10;Familia López, 2&#10;Familia Gómez, 5"></textarea>
+                                    </div>
+                                    <button class="btn" id="generateBulkListBtn" type="button"
+                                        style="width: 100%; padding: 9px 12px; font-size: 0.86rem;">
+                                        <i data-lucide="list-plus" width="16" height="16"></i><span>Generar lista</span>
+                                    </button>
+                                    <div class="bulk-guest-list" id="bulkGuestsList"></div>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Categoría 2: Secciones visibles -->
+                        <details class="admin-cat">
+                            <summary>
+                                <span class="admin-cat-title"><i data-lucide="eye" width="18" height="18"></i> Secciones
+                                    visibles</span>
+                                <i data-lucide="chevron-down" class="admin-cat-arrow" width="18" height="18"></i>
+                            </summary>
+                            <div class="admin-cat-content">
+                                <div class="toggle-grid">
+                                    <label class="toggle-item"><input type="checkbox" id="visQuote" /> Frase</label>
+                                    <label class="toggle-item"><input type="checkbox" id="visFamily" /> Papás /
+                                        Padrinos</label>
+                                    <label class="toggle-item"><input type="checkbox" id="visCountdown" /> Cuenta
+                                        regresiva</label>
+                                    <label class="toggle-item"><input type="checkbox" id="visCeremony" />
+                                        Ceremonia</label>
+                                    <label class="toggle-item"><input type="checkbox" id="visReception" />
+                                        Recepción</label>
+                                    <label class="toggle-item"><input type="checkbox" id="visItinerary" />
+                                        Itinerario</label>
+                                    <label class="toggle-item"><input type="checkbox" id="visInfoGrid" />
+                                        Vestimenta/Regalos</label>
+                                    <label class="toggle-item"><input type="checkbox" id="visGallery" /> Galería de
+                                        fotos</label>
+                                    <label class="toggle-item"><input type="checkbox" id="visGiftRegistry" /> Mesa de
+                                        regalos</label>
+                                    <label class="toggle-item"><input type="checkbox" id="visRsvp" /> Confirmación
+                                        RSVP</label>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Categoría 3: Textos principales -->
+                        <details class="admin-cat">
+                            <summary>
+                                <span class="admin-cat-title"><i data-lucide="type" width="18" height="18"></i> Textos
+                                    principales</span>
+                                <i data-lucide="chevron-down" class="admin-cat-arrow" width="18" height="18"></i>
+                            </summary>
+                            <div class="admin-cat-content">
+                                <div class="admin-field"><label for="cfgTitle">Título en calendario</label><input
+                                        type="text" id="cfgTitle" /></div>
+                                <div class="admin-field"><label for="cfgCoverSubtitle">Subtítulo de
+                                        portada</label><input type="text" id="cfgCoverSubtitle" /></div>
+                                <div class="admin-field"><label for="cfgCoverTitle">Título grande de
+                                        portada</label><textarea id="cfgCoverTitle" rows="2"></textarea></div>
+                                <div class="admin-field"><label for="cfgName">Nombre festejada / pareja</label><input
+                                        type="text" id="cfgName" /></div>
+                                <div class="admin-field"><label for="cfgDateLabel">Fecha visible (ej. 20 DE JUNIO •
+                                        2027)</label><input type="text" id="cfgDateLabel" /></div>
+                                <div class="admin-field"><label for="cfgDateISO">Fecha y hora para cuenta
+                                        regresiva</label><input type="datetime-local" id="cfgDateISO" /></div>
+                                <div class="admin-field"><label for="cfgQuote">Frase principal</label><textarea
+                                        id="cfgQuote" rows="2"></textarea></div>
+                                <div class="admin-field"><label for="cfgRsvpDeadline">Fecha límite RSVP</label><input
+                                        type="text" id="cfgRsvpDeadline" /></div>
+                            </div>
+                        </details>
+
+                        <!-- Categoría 4: Papás, Abuelos y Padrinos -->
+                        <details class="admin-cat">
+                            <summary>
+                                <span class="admin-cat-title"><i data-lucide="users" width="18" height="18"></i> Papás,
+                                    Abuelos y Padrinos</span>
+                                <i data-lucide="chevron-down" class="admin-cat-arrow" width="18" height="18"></i>
+                            </summary>
+                            <div class="admin-cat-content">
+                                <div class="admin-field">
+                                    <label for="cfgFamilySectionTitle">Título de la sección</label>
+                                    <input type="text" id="cfgFamilySectionTitle" placeholder="Con la bendición de" />
+                                </div>
+
+                                <div class="admin-box">
+                                    <label class="toggle-item" style="margin-bottom: 10px;">
+                                        <input type="checkbox" id="cfgShowParents" /> Mostrar Padres
+                                    </label>
+                                    <div class="admin-field"><label for="cfgParentsTitle">Subtítulo</label><input
+                                            type="text" id="cfgParentsTitle" placeholder="Mis Padres" /></div>
+                                    <div class="admin-field"><label for="cfgParentsNames">Nombres (uno por
+                                            línea)</label><textarea id="cfgParentsNames" rows="2"
+                                            placeholder="Juan Pérez&#10;María López"></textarea></div>
+                                </div>
+
+                                <div class="admin-box">
+                                    <label class="toggle-item" style="margin-bottom: 10px;">
+                                        <input type="checkbox" id="cfgShowGPM" /> Mostrar Abuelos Maternos
+                                    </label>
+                                    <div class="admin-field"><label for="cfgGPMTitle">Subtítulo</label><input
+                                            type="text" id="cfgGPMTitle" placeholder="Abuelos Maternos" /></div>
+                                    <div class="admin-field"><label for="cfgGPMNames">Nombres (uno por
+                                            línea)</label><textarea id="cfgGPMNames" rows="2"></textarea></div>
+                                </div>
+
+                                <div class="admin-box">
+                                    <label class="toggle-item" style="margin-bottom: 10px;">
+                                        <input type="checkbox" id="cfgShowGPP" /> Mostrar Abuelos Paternos
+                                    </label>
+                                    <div class="admin-field"><label for="cfgGPPTitle">Subtítulo</label><input
+                                            type="text" id="cfgGPPTitle" placeholder="Abuelos Paternos" /></div>
+                                    <div class="admin-field"><label for="cfgGPPNames">Nombres (uno por
+                                            línea)</label><textarea id="cfgGPPNames" rows="2"></textarea></div>
+                                </div>
+
+                                <div class="admin-box">
+                                    <label class="toggle-item" style="margin-bottom: 10px;">
+                                        <input type="checkbox" id="cfgShowGodparents" /> Mostrar Padrinos
+                                    </label>
+                                    <div class="admin-field"><label for="cfgGodparentsTitle">Subtítulo</label><input
+                                            type="text" id="cfgGodparentsTitle" placeholder="Mis Padrinos" /></div>
+                                    <div class="admin-field"><label for="cfgGodparentsNames">Nombres (uno por
+                                            línea)</label><textarea id="cfgGodparentsNames" rows="2"></textarea></div>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Categoría 5: Colores y Tipografías -->
+                        <details class="admin-cat">
+                            <summary>
+                                <span class="admin-cat-title"><i data-lucide="palette" width="18" height="18"></i>
+                                    Colores y Tipografías</span>
+                                <i data-lucide="chevron-down" class="admin-cat-arrow" width="18" height="18"></i>
+                            </summary>
+                            <div class="admin-cat-content">
+                                <div class="admin-box">
+                                    <div class="admin-field" style="margin-bottom: 10px;">
+                                        <label for="paletteFamily">1. Elige gama o categoría de personaje</label>
+                                        <select id="paletteFamily"></select>
+                                    </div>
+                                    <div class="admin-field" style="margin-bottom: 8px;">
+                                        <label for="paletteChoice">2. Elige la combinación / personaje</label>
+                                        <select id="paletteChoice"></select>
+                                    </div>
+                                    <div class="palette-preview-bar" id="palettePreviewBar"></div>
+                                    <div class="contrast-badge" id="contrastBadge">Contraste de texto verificado
+                                        automáticamente</div>
+                                </div>
+                                <div class="color-grid" style="margin-bottom: 14px;">
+                                    <div class="color-item"><input type="color" id="cfgColorBg" /><span>Fondo</span>
+                                    </div>
+                                    <div class="color-item"><input type="color"
+                                            id="cfgColorCard" /><span>Tarjetas</span></div>
+                                    <div class="color-item"><input type="color"
+                                            id="cfgColorPrimary" /><span>Principal</span></div>
+                                    <div class="color-item"><input type="color"
+                                            id="cfgColorPrimaryDark" /><span>Oscuro</span></div>
+                                    <div class="color-item"><input type="color" id="cfgColorText" /><span>Texto</span>
+                                    </div>
+                                    <div class="color-item"><input type="color"
+                                            id="cfgColorMuted" /><span>Secundario</span></div>
+                                </div>
+                                <div class="admin-field">
+                                    <label for="cfgFontTitle">Fuente de títulos</label>
+                                    <select id="cfgFontTitle">
+                                        <option value="'Cormorant Garamond', serif">Cormorant Garamond (Clásica)
+                                        </option>
+                                        <option value="'Playfair Display', serif">Playfair Display (Elegante)</option>
+                                        <option value="'Great Vibes', cursive">Great Vibes (Caligrafía)</option>
+                                        <option value="'Lora', serif">Lora (Romántica)</option>
+                                    </select>
+                                </div>
+                                <div class="admin-field">
+                                    <label for="cfgFontBody">Fuente de textos</label>
+                                    <select id="cfgFontBody">
+                                        <option value="'Montserrat', sans-serif">Montserrat (Moderna)</option>
+                                        <option value="'Poppins', sans-serif">Poppins (Redondeada)</option>
+                                        <option value="'Lora', serif">Lora (Editorial)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Categoría 6: Estilo visual y Diseño -->
+                        <details class="admin-cat">
+                            <summary>
+                                <span class="admin-cat-title"><i data-lucide="layout-template" width="18"
+                                        height="18"></i> Estilo visual y Diseño</span>
+                                <i data-lucide="chevron-down" class="admin-cat-arrow" width="18" height="18"></i>
+                            </summary>
+                            <div class="admin-cat-content">
+                                <div class="admin-field">
+                                    <label for="cfgCardStyle">Modelo de cuadros (donde van los datos)</label>
+                                    <select id="cfgCardStyle">
+                                        <option value="classic">Clásico (redondeado y sombra suave)</option>
+                                        <option value="glass">Cristal (Glassmorphism)</option>
+                                        <option value="framed">Marco elegante (borde fino)</option>
+                                        <option value="double">Doble línea (de lujo)</option>
+                                        <option value="none">Sin cuadro (solo líneas separadoras)</option>
+                                        <option value="accent-top">Borde superior de color</option>
+                                    </select>
+                                </div>
+                                <div class="admin-field">
+                                    <label for="cfgIconStyle">Estilo de iconos</label>
+                                    <select id="cfgIconStyle">
+                                        <option value="circle">Círculo suave</option>
+                                        <option value="plain">Solo icono (limpio, sin fondo)</option>
+                                        <option value="ring">Anillo / Contorno circular</option>
+                                        <option value="square">Cuadrado redondeado</option>
+                                        <option value="diamond">Rombo (diamante)</option>
+                                    </select>
+                                </div>
+                                <div class="admin-field">
+                                    <label for="cfgDividerStyle">Separador debajo de los títulos</label>
+                                    <select id="cfgDividerStyle">
+                                        <option value="line">Línea clásica</option>
+                                        <option value="diamond">Línea con rombo al centro</option>
+                                        <option value="dotted">Línea punteada</option>
+                                        <option value="gradient">Degradado suave</option>
+                                        <option value="none">Sin separador</option>
+                                    </select>
+                                </div>
+                                <div class="admin-field">
+                                    <label for="cfgBtnStyle">Estilo de botones</label>
+                                    <select id="cfgBtnStyle">
+                                        <option value="pill">Píldora (redondeado)</option>
+                                        <option value="soft">Suave (esquinas redondeadas)</option>
+                                        <option value="square">Recto (editorial)</option>
+                                        <option value="outline">Contorno (solo borde)</option>
+                                    </select>
+                                </div>
+                                <div class="admin-field">
+                                    <label for="cfgPlayerStyle">Modelo de botón Play y reproductor</label>
+                                    <select id="cfgPlayerStyle">
+                                        <option value="classic">Circular + barras de ondas</option>
+                                        <option value="ring">Anillo minimalista + ondas</option>
+                                        <option value="square">Cuadrado redondeado + ondas</option>
+                                        <option value="pill">Cápsula con texto ("Música")</option>
+                                        <option value="minimal">Solo botón redondo (sin barras)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Categoría 7: Fondos, Velos y Personajes -->
+                        <details class="admin-cat">
+                            <summary>
+                                <span class="admin-cat-title"><i data-lucide="image" width="18" height="18"></i> Fondos,
+                                    Velos y Personajes</span>
+                                <i data-lucide="chevron-down" class="admin-cat-arrow" width="18" height="18"></i>
+                            </summary>
+                            <div class="admin-cat-content">
+                                <div class="admin-field">
+                                    <label for="cfgDesktopBg">Imagen de fondo en PC</label>
+                                    <input type="url" id="cfgDesktopBg" placeholder="https://... o sube una foto" />
+                                    <div class="upload-row"><label class="upload-btn"><i data-lucide="image-plus"
+                                                width="16" height="16"></i><span>Subir foto</span><input type="file"
+                                                accept="image/*" id="uploadDesktopBg" /></label><span
+                                            class="upload-hint">Se comprime automáticamente</span></div>
+                                </div>
+                                <div class="admin-field">
+                                    <label for="cfgHeroBg">Foto principal (Hero)</label>
+                                    <input type="url" id="cfgHeroBg" placeholder="https://... o sube una foto" />
+                                    <div class="upload-row"><label class="upload-btn"><i data-lucide="image-plus"
+                                                width="16" height="16"></i><span>Subir foto</span><input type="file"
+                                                accept="image/*" id="uploadHeroBg" /></label><span
+                                            class="upload-hint">Se comprime automáticamente</span></div>
+                                </div>
+                                <div class="admin-box">
+                                    <label
+                                        style="display:block; font-size:0.92rem; font-weight:700; margin-bottom:8px; color:#3c342d;">Fondos
+                                        de toda la página (hasta 4 unidos)</label>
+                                    <div id="pageBgSlotsContainer"></div>
+                                </div>
+                                <div class="admin-box">
+                                    <label
+                                        style="display:block; font-size:0.92rem; font-weight:700; margin-bottom:8px; color:#3c342d;">Velos
+                                        sobre el fondo (activa hasta 4 capas)</label>
+                                    <div id="veilLayersContainer"></div>
+                                </div>
+                                <div class="admin-field">
+                                    <label for="cfgHeroCharUrl">Personaje en Portada / Hero (PNG sin fondo)</label>
+                                    <input type="url" id="cfgHeroCharUrl" placeholder="https://.../personaje.png" />
+                                    <div class="upload-row"><label class="upload-btn"><i data-lucide="image-plus"
+                                                width="16" height="16"></i><span>Subir PNG</span><input type="file"
+                                                accept="image/png,image/*" id="uploadHeroChar" /></label><span
+                                            class="upload-hint">Conserva transparencia</span></div>
+                                </div>
+                                <div class="admin-field">
+                                    <label for="cfgReceptionCharUrl">Personaje en Recepción (PNG sin fondo)</label>
+                                    <input type="url" id="cfgReceptionCharUrl"
+                                        placeholder="https://.../personaje2.png" />
+                                    <div class="upload-row"><label class="upload-btn"><i data-lucide="image-plus"
+                                                width="16" height="16"></i><span>Subir PNG</span><input type="file"
+                                                accept="image/png,image/*" id="uploadReceptionChar" /></label><span
+                                            class="upload-hint">Conserva transparencia</span></div>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Categoría 8: Música y Audio -->
+                        <details class="admin-cat">
+                            <summary>
+                                <span class="admin-cat-title"><i data-lucide="music" width="18" height="18"></i> Música
+                                    y Audio</span>
+                                <i data-lucide="chevron-down" class="admin-cat-arrow" width="18" height="18"></i>
+                            </summary>
+                            <div class="admin-cat-content">
+                                <div class="admin-field">
+                                    <label for="cfgMusicUrl">Música de fondo (.mp3)</label>
+                                    <input type="url" id="cfgMusicUrl"
+                                        placeholder="https://.../cancion.mp3 o sube un MP3" />
+                                    <div class="upload-row"><label class="upload-btn"><i data-lucide="upload" width="16"
+                                                height="16"></i><span>Subir MP3</span><input type="file"
+                                                accept="audio/mpeg,audio/mp3,audio/*" id="uploadMusic" /></label><span
+                                            class="upload-hint">Recomendado: menor a 3 MB</span></div>
+                                </div>
+                                <div class="admin-field">
+                                    <label for="cfgYoutubeUrl">Audio desde YouTube (opcional — sustituye al MP3)</label>
+                                    <input type="url" id="cfgYoutubeUrl"
+                                        placeholder="https://www.youtube.com/watch?v=... o https://youtu.be/..." />
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Categoría 9: Ubicaciones -->
+                        <details class="admin-cat">
+                            <summary>
+                                <span class="admin-cat-title"><i data-lucide="map-pin" width="18" height="18"></i>
+                                    Ubicaciones</span>
+                                <i data-lucide="chevron-down" class="admin-cat-arrow" width="18" height="18"></i>
+                            </summary>
+                            <div class="admin-cat-content">
+                                <div class="admin-field">
+                                    <label for="cfgCeremonyPhoto">Foto de la iglesia (opcional)</label>
+                                    <input type="url" id="cfgCeremonyPhoto" placeholder="https://... o sube una foto" />
+                                    <div class="upload-row"><label class="upload-btn"><i data-lucide="image-plus"
+                                                width="16" height="16"></i><span>Subir foto</span><input type="file"
+                                                accept="image/*" id="uploadCeremonyPhoto" /></label><span
+                                            class="upload-hint">Se muestra en Ceremonia</span></div>
+                                </div>
+                                <div class="admin-field"><label for="cfgCeremonyTime">Hora ceremonia</label><input
+                                        type="text" id="cfgCeremonyTime" /></div>
+                                <div class="admin-field"><label for="cfgCeremonyAddress">Dirección
+                                        ceremonia</label><textarea id="cfgCeremonyAddress" rows="2"></textarea></div>
+                                <div class="admin-field"><label for="cfgCeremonyMap">Enlace Google Maps
+                                        ceremonia</label><input type="url" id="cfgCeremonyMap" /></div>
+
+                                <div class="admin-field" style="margin-top: 16px;">
+                                    <label for="cfgReceptionPhoto">Foto del lugar de recepción (opcional)</label>
+                                    <input type="url" id="cfgReceptionPhoto"
+                                        placeholder="https://... o sube una foto" />
+                                    <div class="upload-row"><label class="upload-btn"><i data-lucide="image-plus"
+                                                width="16" height="16"></i><span>Subir foto</span><input type="file"
+                                                accept="image/*" id="uploadReceptionPhoto" /></label><span
+                                            class="upload-hint">Se muestra en Recepción</span></div>
+                                </div>
+                                <div class="admin-field"><label for="cfgReceptionTime">Hora recepción</label><input
+                                        type="text" id="cfgReceptionTime" /></div>
+                                <div class="admin-field"><label for="cfgReceptionAddress">Dirección
+                                        recepción</label><textarea id="cfgReceptionAddress" rows="2"></textarea></div>
+                                <div class="admin-field"><label for="cfgReceptionMap">Enlace Google Maps
+                                        recepción</label><input type="url" id="cfgReceptionMap" /></div>
+                            </div>
+                        </details>
+
+                        <!-- Categoría 10: Itinerario -->
+                        <details class="admin-cat">
+                            <summary>
+                                <span class="admin-cat-title"><i data-lucide="list-ordered" width="18" height="18"></i>
+                                    Itinerario</span>
+                                <i data-lucide="chevron-down" class="admin-cat-arrow" width="18" height="18"></i>
+                            </summary>
+                            <div class="admin-cat-content">
+                                <div class="admin-field">
+                                    <div
+                                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                                        <input type="text" id="newItinTime" placeholder="Hora (ej. 8:00 PM)" />
+                                        <select id="newItinIcon">
+                                            <option value="church">Iglesia</option>
+                                            <option value="wine">Brindis / Cóctel</option>
+                                            <option value="utensils">Cena / Banquete</option>
+                                            <option value="music">Baile / Fiesta</option>
+                                            <option value="cake">Pastel</option>
+                                            <option value="camera">Fotos</option>
+                                            <option value="sparkles">Especial</option>
+                                        </select>
+                                    </div>
+                                    <input type="text" id="newItinTitle" placeholder="Actividad (ej. Cena de gala)"
+                                        style="margin-bottom: 8px;" />
+                                    <input type="text" id="newItinDesc" placeholder="Descripción breve (opcional)"
+                                        style="margin-bottom: 8px;" />
+                                    <button class="btn btn-outline" id="addItinBtn" type="button"
+                                        style="width: 100%; padding: 10px 14px; font-size: 0.9rem;"><i
+                                            data-lucide="plus" width="16" height="16"></i><span>Agregar al
+                                            itinerario</span></button>
+                                    <div class="admin-itinerary-list" id="adminItineraryList"></div>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Categoría 11: Galería de Fotos -->
+                        <details class="admin-cat">
+                            <summary>
+                                <span class="admin-cat-title"><i data-lucide="images" width="18" height="18"></i>
+                                    Galería de Fotos</span>
+                                <i data-lucide="chevron-down" class="admin-cat-arrow" width="18" height="18"></i>
+                            </summary>
+                            <div class="admin-cat-content">
+                                <div class="admin-box" style="margin-bottom: 12px;">
+                                    <div class="admin-field" style="margin-bottom: 10px;">
+                                        <label for="cfgGalleryClickEffect">Efecto al hacer clic / abrir foto</label>
+                                        <select id="cfgGalleryClickEffect">
+                                            <option value="sparkles">Brillos y destellos dorados</option>
+                                            <option value="flash">Destello de cámara (Flash)</option>
+                                            <option value="flash-gold">Flash dorado cinematográfico</option>
+                                            <option value="flash-prism">Flash prisma multicolor</option>
+                                            <option value="burst">Explosión de estrellas</option>
+                                            <option value="fireworks">Fuegos artificiales</option>
+                                            <option value="hearts">Explosión de corazones</option>
+                                            <option value="petals">Lluvia de pétalos</option>
+                                            <option value="confetti">Confeti festivo</option>
+                                            <option value="bubbles">Burbujas flotantes</option>
+                                            <option value="diamonds">Destellos de diamantes</option>
+                                            <option value="butterflies">Mariposas mágicas</option>
+                                            <option value="snow">Copos de nieve / cristal</option>
+                                            <option value="ripple">Onda expansiva luminosa</option>
+                                            <option value="glow">Resplandor doble + destellos</option>
+                                            <option value="random">Aleatorio (sorpresa en cada clic)</option>
+                                            <option value="none">Sin efecto</option>
+                                        </select>
+                                    </div>
+                                    <div class="admin-field" style="margin-bottom: 0;">
+                                        <label for="cfgGalleryTransition">Transición al visualizar / cambiar
+                                            fotos</label>
+                                        <select id="cfgGalleryTransition">
+                                            <option value="zoom">Zoom cinematográfico</option>
+                                            <option value="zoom-out">Zoom inverso (alejamiento)</option>
+                                            <option value="fade">Desvanecido suave (Fade)</option>
+                                            <option value="slide">Deslizar lateral (Slide)</option>
+                                            <option value="slide-up">Subir desde abajo</option>
+                                            <option value="slide-down">Caer desde arriba</option>
+                                            <option value="flip">Giro 3D vertical (Flip)</option>
+                                            <option value="flip-x">Giro 3D horizontal</option>
+                                            <option value="blur">Enfoque / Desenfoque (Blur)</option>
+                                            <option value="rotate">Rotación elegante</option>
+                                            <option value="spiral">Espiral mágica</option>
+                                            <option value="swing">Péndulo / Vaivén (Swing)</option>
+                                            <option value="curtain">Cortina horizontal</option>
+                                            <option value="curtain-v">Cortina vertical</option>
+                                            <option value="diamond">Apertura en diamante</option>
+                                            <option value="pop">Rebote suave (Pop)</option>
+                                            <option value="glow-in">Entrada con resplandor</option>
+                                            <option value="kenburns">Paneo suave (Ken Burns)</option>
+                                            <option value="random">Aleatoria (cambia en cada foto)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="admin-field">
+                                    <label>Agregar foto por URL o archivo</label>
+                                    <div style="display: flex; gap: 6px;">
+                                        <input type="url" id="newGalleryUrl" placeholder="https://.../foto.jpg" />
+                                        <button class="btn" id="addGalleryUrlBtn" type="button"
+                                            style="padding: 10px 16px; font-size: 0.95rem;">+</button>
+                                    </div>
+                                    <div class="upload-row"><label class="upload-btn"><i data-lucide="image-plus"
+                                                width="16" height="16"></i><span>Subir foto(s)</span><input type="file"
+                                                accept="image/*" multiple id="uploadGalleryPhotos" /></label><span
+                                            class="upload-hint">Puedes elegir varias</span></div>
+                                    <div class="admin-gallery-preview" id="adminGalleryPreview"></div>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Categoría 12: Mesa de Regalos -->
+                        <details class="admin-cat">
+                            <summary>
+                                <span class="admin-cat-title"><i data-lucide="gift" width="18" height="18"></i> Mesa de
+                                    Regalos</span>
+                                <i data-lucide="chevron-down" class="admin-cat-arrow" width="18" height="18"></i>
+                            </summary>
+                            <div class="admin-cat-content">
+                                <div class="admin-field"><label for="cfgGiftMessage">Mensaje de mesa de
+                                        regalos</label><textarea id="cfgGiftMessage" rows="2"></textarea></div>
+                                <div class="admin-field"><label for="cfgGiftBankInfo">Banco y titular
+                                        (opcional)</label><input type="text" id="cfgGiftBankInfo"
+                                        placeholder="Ej. BBVA • A nombre de Sofía Pérez" /></div>
+                                <div class="admin-field"><label for="cfgGiftClabe">CLABE o tarjeta
+                                        (opcional)</label><input type="text" id="cfgGiftClabe"
+                                        placeholder="012345678901234567" /></div>
+                                <div class="admin-field"><label for="cfgGiftStore1Name">Tienda 1 - Nombre (ej.
+                                        Liverpool)</label><input type="text" id="cfgGiftStore1Name" /></div>
+                                <div class="admin-field"><label for="cfgGiftStore1Url">Tienda 1 - Enlace</label><input
+                                        type="url" id="cfgGiftStore1Url" placeholder="https://..." /></div>
+                                <div class="admin-field"><label for="cfgGiftStore2Name">Tienda 2 - Nombre (ej.
+                                        Amazon)</label><input type="text" id="cfgGiftStore2Name" /></div>
+                                <div class="admin-field"><label for="cfgGiftStore2Url">Tienda 2 - Enlace</label><input
+                                        type="url" id="cfgGiftStore2Url" placeholder="https://..." /></div>
+                            </div>
+                        </details>
+
+                        <!-- Categoría 13: Seguridad y Expiración -->
+                        <details class="admin-cat">
+                            <summary>
+                                <span class="admin-cat-title"><i data-lucide="shield" width="18" height="18"></i>
+                                    Seguridad y Expiración</span>
+                                <i data-lucide="chevron-down" class="admin-cat-arrow" width="18" height="18"></i>
+                            </summary>
+                            <div class="admin-cat-content">
+                                <div class="admin-field">
+                                    <label class="toggle-item" style="margin-bottom: 10px;">
+                                        <input type="checkbox" id="cfgAutoDeleteExpired" />
+                                        Eliminar automáticamente de Firebase 2 días después del evento
+                                    </label>
+                                </div>
+                                <div class="admin-field"><label for="cfgAdminPin">PIN de administrador</label><input
+                                        type="text" id="cfgAdminPin" /></div>
+                                <div class="admin-field">
+                                    <button class="btn btn-outline" id="clearLocalRsvpBtn" type="button"
+                                        style="width: 100%; padding: 10px 14px; font-size: 0.88rem;">
+                                        <i data-lucide="trash-2" width="16" height="16"></i><span>Borrar confirmación
+                                            guardada en este navegador</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </details>
+
+                    </div>
+                </div>
+
+                <div class="admin-footer" id="adminFooter" style="display: none;">
+                    <button class="btn" id="saveFirebaseBtn" type="button" style="width: 100%; font-size: 0.96rem;"><i
+                            data-lucide="cloud-upload" width="18" height="18"></i><span>Guardar en
+                            Firebase</span></button>
+                    <button class="btn btn-outline" id="resetConfigBtn" type="button"
+                        style="width: 100%; padding: 10px 18px; font-size: 0.92rem;"><i data-lucide="rotate-ccw"
+                            width="16" height="16"></i><span>Restablecer diseño</span></button>
+                    <div class="admin-status" id="adminStatus"></div>
+                </div>
+            </aside>
+
+            <!-- Columna derecha: Vista previa en vivo -->
+            <section class="admin-preview-pane" aria-label="Vista previa en vivo">
+                <div class="preview-toolbar">
+                    <span>Vista previa en tiempo real</span>
+                    <button class="btn btn-outline" id="refreshPreviewBtn" type="button"
+                        style="padding: 6px 14px; font-size: 0.84rem;">Recargar</button>
+                </div>
+                <div class="preview-phone">
+                    <iframe id="livePreviewFrame" title="Vista previa de la invitación"></iframe>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Catálogo de paletas separado -->
+    <script src="paletas.js"></script>
+
+    <script>
+        // =========================================================================
+        // 1. CONEXIÓN A FIREBASE REALTIME DATABASE (MULTI-EVENTO)
+        // =========================================================================
+        const FIREBASE_CONFIG = { databaseURL: "https://invitaciones-digitales-bc4ea-default-rtdb.firebaseio.com/", basePath: "invitaciones" };
+        const params = new URLSearchParams(window.location.search);
+        const IS_PREVIEW = params.get("preview") === "1";
+        const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
+        const $ = (id) => document.getElementById(id);
+
+        document.querySelectorAll(".admin-cat").forEach((det) => {
+            det.addEventListener("toggle", () => {
+                if (det.open) {
+                    document.querySelectorAll(".admin-cat").forEach((other) => {
+                        if (other !== det) other.open = false;
+                    });
+                }
+            });
+        });
+
+        function sanitizeEventId(raw) {
+            return String(raw || "xv-sofia").toLowerCase().trim().replace(/\s+/g, "-").replace(/[^a-z0-9_-]/g, "") || "xv-sofia";
+        }
+
+        function parseHex(hex) {
+            const clean = String(hex || "#1e1d1a").replace("#", "");
+            const full = clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean;
+            const num = parseInt(full, 16);
+            return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+        }
+
+        function hexToRgba(hex, alpha) {
+            const { r, g, b } = parseHex(hex);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function getLuminance(hex) {
+            const { r, g, b } = parseHex(hex);
+            const [rs, gs, bs] = [r, g, b].map(v => {
+                const s = v / 255;
+                return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+        }
+
+        let CURRENT_EVENT_ID = sanitizeEventId(params.get("evento") || "xv-sofia");
+        const getEventDbUrl = (id = CURRENT_EVENT_ID) => `${FIREBASE_CONFIG.databaseURL.replace(/\/$/, "")}/${FIREBASE_CONFIG.basePath}/${id}/config.json`;
+        const getEventRootDbUrl = (id = CURRENT_EVENT_ID) => `${FIREBASE_CONFIG.databaseURL.replace(/\/$/, "")}/${FIREBASE_CONFIG.basePath}/${id}.json`;
+        const getAllEventsDbUrl = () => `${FIREBASE_CONFIG.databaseURL.replace(/\/$/, "")}/${FIREBASE_CONFIG.basePath}.json`;
+        const getConfigCacheKey = (id = CURRENT_EVENT_ID) => `invitacion_config_cache_${id}`;
+        const EVENTS_INDEX_KEY = "invitaciones_indice_local";
+
+        const DEFAULT_VEILS = [
+            { enabled: true, color: "#000000", opacity: 45 },
+            { enabled: true, color: "#0b2e28", opacity: 60 },
+            { enabled: false, color: "#1e3a8a", opacity: 35 },
+            { enabled: false, color: "#4c1d95", opacity: 30 }
+        ];
+
+        const DEFAULT_CONFIG = {
+            title: "XV Años de Sofía",
+            coverSubtitle: "Estás invitado a",
+            coverTitle: "Mis XV Años\nSofía",
+            name: "Sofía",
+            dateLabel: "20 DE JUNIO • 2027",
+            dateISO: "2027-06-20T18:00",
+            quote: "“Hay momentos en la vida que son especiales por sí solos, pero compartirlos con las personas que amamos los hace inolvidables.”",
+            rsvpDeadline: "10 de junio",
+            ceremonyPhotoUrl: "",
+            ceremonyTime: "6:00 PM",
+            ceremonyAddress: "Parroquia Principal\nCalle 20 x 21, Centro",
+            ceremonyMap: "https://maps.google.com/?q=Merida+Yucatan",
+            receptionPhotoUrl: "",
+            receptionTime: "8:00 PM",
+            receptionAddress: "Salón de Eventos El Jardín\nAv. Principal #123",
+            receptionMap: "https://maps.google.com/?q=Merida+Yucatan",
+            location: "Salón de Eventos El Jardín, Av. Principal #123",
+            defaultFamily: "Familia Invitada",
+            defaultPasses: 2,
+            organizerWhatsapp: "",
+            openInviteEnabled: true,
+            openInviteMaxPasses: 5,
+            adminPin: "1234",
+            autoDeleteExpired: false,
+            pageBgUrl: "",
+            pageBgUrls: ["", "", "", ""],
+            pageBgOpacity: 80,
+            pageBgVeils: JSON.parse(JSON.stringify(DEFAULT_VEILS)),
+            heroCharUrl: "",
+            receptionCharUrl: "",
+            youtubeUrl: "",
+            galleryClickEffect: "sparkles",
+            galleryTransition: "zoom",
+            family: {
+                sectionTitle: "Con la bendición de",
+                showParents: true,
+                parentsTitle: "Mis Padres",
+                parentsNames: "Sr. Juan Pérez Gómez\nSra. María López Hernández",
+                showGrandparentsM: false,
+                grandparentsMTitle: "Abuelos Maternos",
+                grandparentsMNames: "",
+                showGrandparentsP: false,
+                grandparentsPTitle: "Abuelos Paternos",
+                grandparentsPNames: "",
+                showGodparents: true,
+                godparentsTitle: "Mis Padrinos",
+                godparentsNames: "Sr. Carlos Ruiz\nSra. Ana Torres"
+            },
+            styles: {
+                card: "classic",
+                icon: "circle",
+                divider: "line",
+                btn: "pill",
+                player: "classic"
+            },
+            sections: { quote: true, family: true, countdown: true, ceremony: true, reception: true, itinerary: true, infoGrid: true, gallery: true, giftRegistry: true, rsvp: true },
+            itinerary: [
+                { time: "6:00 PM", title: "Ceremonia religiosa", desc: "Parroquia Principal", icon: "church" },
+                { time: "8:00 PM", title: "Recepción y brindis", desc: "Bienvenida a los invitados", icon: "wine" },
+                { time: "9:00 PM", title: "Cena de gala", desc: "Banquete de tres tiempos", icon: "utensils" },
+                { time: "10:00 PM", title: "Vals y fiesta", desc: "¡A disfrutar la pista!", icon: "music" },
+                { time: "11:30 PM", title: "Pastel", desc: "Corte de pastel y fotos", icon: "cake" }
+            ],
+            colors: { bg: "#faf7f2", card: "#ffffff", primary: "#b08d57", primaryDark: "#8e6e3e", textMain: "#2f2a24", textMuted: "#6e655b", border: "#e6dfd3" },
+            fonts: { title: "'Cormorant Garamond', serif", body: "'Montserrat', sans-serif" },
+            desktopBgUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80",
+            heroBgUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1080&q=80",
+            musicUrl: "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-piano-112191.mp3",
+            gallery: [
+                "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80"
+            ],
+            giftRegistry: {
+                message: "Tu presencia es nuestro mejor regalo. Si deseas tener un detalle, aquí te dejamos algunas opciones:",
+                bankInfo: "BBVA • Sofía Pérez",
+                clabe: "012345678901234567",
+                store1Name: "Mesa de Regalos Liverpool",
+                store1Url: "https://mesaderegalos.liverpool.com.mx/",
+                store2Name: "Lista de Regalos Amazon",
+                store2Url: "https://www.amazon.com.mx/registries"
+            }
+        };
+
+        let EVENT_CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        let targetTime = new Date(EVENT_CONFIG.dateISO).getTime();
+        let currentLightboxIndex = 0;
+
+        function mergeConfig(base, incoming) {
+            if (!incoming || typeof incoming !== "object") return JSON.parse(JSON.stringify(base));
+            const veils = Array.isArray(incoming.pageBgVeils) && incoming.pageBgVeils.length === 4
+                ? incoming.pageBgVeils
+                : JSON.parse(JSON.stringify(base.pageBgVeils));
+            const bgUrls = Array.isArray(incoming.pageBgUrls) && incoming.pageBgUrls.length === 4
+                ? incoming.pageBgUrls
+                : [incoming.pageBgUrl || "", "", "", ""];
+            return {
+                ...base, ...incoming,
+                pageBgVeils: veils,
+                pageBgUrls: bgUrls,
+                family: { ...base.family, ...(incoming.family || {}) },
+                styles: { ...base.styles, ...(incoming.styles || {}) },
+                sections: { ...base.sections, ...(incoming.sections || {}) },
+                itinerary: Array.isArray(incoming.itinerary) ? incoming.itinerary : base.itinerary,
+                colors: { ...base.colors, ...(incoming.colors || {}) },
+                fonts: { ...base.fonts, ...(incoming.fonts || {}) },
+                gallery: Array.isArray(incoming.gallery) ? incoming.gallery : base.gallery,
+                giftRegistry: { ...base.giftRegistry, ...(incoming.giftRegistry || {}) }
+            };
+        }
+
+        function applyVisualStyles(cfg) {
+            const mc = $("mainContainer");
+            if (!mc) return;
+            const st = { ...DEFAULT_CONFIG.styles, ...(cfg.styles || {}) };
+            const prefixes = ["card-style-", "icon-style-", "divider-style-", "btn-style-", "player-style-"];
+            Array.from(mc.classList).forEach((cls) => {
+                if (prefixes.some((p) => cls.startsWith(p))) mc.classList.remove(cls);
+            });
+            mc.classList.add(
+                `card-style-${st.card || "classic"}`,
+                `icon-style-${st.icon || "circle"}`,
+                `divider-style-${st.divider || "line"}`,
+                `btn-style-${st.btn || "pill"}`,
+                `player-style-${st.player || "classic"}`
+            );
+        }
+
+        function renderFamily(cfg) {
+            const f = { ...DEFAULT_CONFIG.family, ...(cfg.family || {}) };
+            $("familySectionTitle").textContent = f.sectionTitle || "Con la bendición de";
+
+            const pShow = f.showParents && (f.parentsNames || "").trim().length > 0;
+            $("familyParentsBox").style.display = pShow ? "block" : "none";
+            $("familyParentsTitle").textContent = f.parentsTitle || "Mis Padres";
+            $("familyParentsNames").textContent = f.parentsNames || "";
+
+            const gmShow = f.showGrandparentsM && (f.grandparentsMNames || "").trim().length > 0;
+            $("familyGrandparentsMBox").style.display = gmShow ? "block" : "none";
+            $("familyGrandparentsMTitle").textContent = f.grandparentsMTitle || "Abuelos Maternos";
+            $("familyGrandparentsMNames").textContent = f.grandparentsMNames || "";
+
+            const gpShow = f.showGrandparentsP && (f.grandparentsPNames || "").trim().length > 0;
+            $("familyGrandparentsPBox").style.display = gpShow ? "block" : "none";
+            $("familyGrandparentsPTitle").textContent = f.grandparentsPTitle || "Abuelos Paternos";
+            $("familyGrandparentsPNames").textContent = f.grandparentsPNames || "";
+
+            const gShow = f.showGodparents && (f.godparentsNames || "").trim().length > 0;
+            $("familyGodparentsBox").style.display = gShow ? "block" : "none";
+            $("familyGodparentsTitle").textContent = f.godparentsTitle || "Mis Padrinos";
+            $("familyGodparentsNames").textContent = f.godparentsNames || "";
+
+            const anyVisible = pShow || gmShow || gpShow || gShow;
+            const sectionEnabled = cfg.sections ? cfg.sections.family !== false : true;
+            $("familySection").style.display = (sectionEnabled && anyVisible) ? "block" : "none";
+        }
+
+        function getActivePageBgList(cfg) {
+            const list = Array.isArray(cfg.pageBgUrls) ? cfg.pageBgUrls : [];
+            const clean = list.map(u => String(u || "").trim()).filter(Boolean);
+            if (!clean.length && cfg.pageBgUrl && cfg.pageBgUrl.trim()) clean.push(cfg.pageBgUrl.trim());
+            return clean;
+        }
+
+        let bgScrollTicking = false;
+        function updateContinuousPageBgPosition() {
+            const strip = $("pageBgStrip");
+            const container = document.querySelector("main.container");
+            if (!strip || !container || !container.classList.contains("has-page-bg")) return;
+
+            const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+            const stripHeight = strip.scrollHeight;
+            const containerHeight = container.offsetHeight;
+            const extraTravel = Math.max(0, stripHeight - containerHeight);
+
+            if (extraTravel > 0) {
+                const y = -progress * extraTravel;
+                strip.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+            } else {
+                const parallax = progress * 60;
+                strip.style.transform = `translate3d(0, ${parallax.toFixed(1)}px, 0)`;
+            }
+        }
+
+        window.addEventListener("scroll", () => {
+            if (!bgScrollTicking) {
+                window.requestAnimationFrame(() => {
+                    updateContinuousPageBgPosition();
+                    bgScrollTicking = false;
+                });
+                bgScrollTicking = true;
+            }
+        }, { passive: true });
+        window.addEventListener("resize", updateContinuousPageBgPosition, { passive: true });
+
+        async function checkEventExpiration(cfg) {
+            const overlay = $("expiredOverlay");
+            if (!overlay) return false;
+            const evtTime = new Date(cfg.dateISO).getTime();
+            const isExpired = !isNaN(evtTime) && (Date.now() > evtTime + TWO_DAYS_MS);
+
+            if (isExpired && !IS_PREVIEW) {
+                overlay.classList.add("show");
+                $("cover").classList.add("hidden");
+                try { bgMusic.pause(); } catch (e) { }
+                if (cfg.autoDeleteExpired && hasValidFirebaseUrl() && params.get("admin") !== "1") {
+                    removeEventFromLocalIndex(CURRENT_EVENT_ID);
+                    try { await fetch(getEventRootDbUrl(CURRENT_EVENT_ID), { method: "DELETE" }); } catch (e) { }
+                }
+                lucide.createIcons();
+                return true;
+            } else {
+                overlay.classList.remove("show");
+                return false;
+            }
+        }
+
+        function applyAutoContrast(cfg) {
+            const r = document.documentElement.style;
+            const lum = getLuminance(cfg.colors.primaryDark);
+            const badge = $("contrastBadge");
+            const hasBg = getActivePageBgList(cfg).length > 0;
+
+            if (hasBg) {
+                if (lum < 0.65) {
+                    r.setProperty("--on-bg-title", "#ffffff");
+                    r.setProperty("--on-bg-text", "#f7f7f5");
+                    r.setProperty("--on-bg-muted", "rgba(255, 255, 255, 0.90)");
+                    r.setProperty("--on-bg-shadow", "0 2px 12px rgba(0, 0, 0, 0.65)");
+                    r.setProperty("--card-glass-bg", "rgba(10, 18, 18, 0.56)");
+                    r.setProperty("--card-glass-border", "rgba(255, 255, 255, 0.25)");
+                    if (badge) { badge.className = "contrast-badge adjusted"; badge.textContent = "Contraste automático: Texto claro sobre velos oscuros"; }
+                } else {
+                    r.setProperty("--on-bg-title", "#1e1b18");
+                    r.setProperty("--on-bg-text", "#1e1b18");
+                    r.setProperty("--on-bg-muted", "#3e3933");
+                    r.setProperty("--on-bg-shadow", "0 1px 6px rgba(255, 255, 255, 0.7)");
+                    r.setProperty("--card-glass-bg", "rgba(255, 255, 255, 0.80)");
+                    r.setProperty("--card-glass-border", "rgba(0, 0, 0, 0.12)");
+                    if (badge) { badge.className = "contrast-badge"; badge.textContent = "Contraste automático: Texto oscuro legible sobre fondo claro"; }
+                }
+            } else {
+                r.setProperty("--on-bg-title", cfg.colors.primaryDark);
+                r.setProperty("--on-bg-text", cfg.colors.textMain);
+                r.setProperty("--on-bg-muted", cfg.colors.textMuted);
+                r.setProperty("--on-bg-shadow", "none");
+                r.setProperty("--card-glass-bg", cfg.colors.card);
+                r.setProperty("--card-glass-border", cfg.colors.border);
+                if (badge) { badge.className = "contrast-badge"; badge.textContent = "Contraste de texto verificado automáticamente"; }
+            }
+        }
+
+        function pushPreviewUpdate(cfg) {
+            const frame = $("livePreviewFrame");
+            if (!frame || !frame.contentWindow || IS_PREVIEW) return;
+            frame.contentWindow.postMessage({ type: "SYNC_INVITE_CONFIG", config: cfg }, "*");
+        }
+
+        if (IS_PREVIEW) {
+            $("cover").classList.add("hidden");
+            window.addEventListener("message", (e) => {
+                if (e.data && e.data.type === "SYNC_INVITE_CONFIG") {
+                    EVENT_CONFIG = mergeConfig(DEFAULT_CONFIG, e.data.config);
+                    applyConfig(EVENT_CONFIG, false);
+                }
+            });
+        }
+
+        function renderItinerary(cfg) {
+            $("itineraryTimeline").innerHTML = (cfg.itinerary || []).map((item) => `
+        <div class="timeline-item">
+          <div class="timeline-dot"><i data-lucide="${item.icon || "sparkles"}" width="22" height="22"></i></div>
+          <div class="timeline-content">
+            <div class="timeline-time">${item.time || ""}</div>
+            <div class="timeline-title">${item.title || ""}</div>
+            ${item.desc ? `<div class="timeline-desc">${item.desc}</div>` : ""}
+          </div>
+        </div>
+      `).join("");
+        }
+
+        function spawnGalleryClickEffect(effect, x, y, el) {
+            const pool = [
+                "sparkles", "flash", "flash-gold", "flash-prism", "burst", "fireworks",
+                "hearts", "petals", "confetti", "bubbles", "diamonds", "butterflies",
+                "snow", "ripple", "glow"
+            ];
+            let fx = effect || "sparkles";
+            if (fx === "none") return;
+            if (fx === "random") fx = pool[Math.floor(Math.random() * pool.length)];
+
+            if (el) {
+                el.classList.remove("is-sparkling");
+                void el.offsetWidth;
+                el.classList.add("is-sparkling");
+            }
+
+            if (fx === "flash" || fx === "flash-gold" || fx === "flash-prism") {
+                const flash = document.createElement("div");
+                flash.className = "camera-flash-overlay" + (fx === "flash-gold" ? " gold-tint" : fx === "flash-prism" ? " prism-tint" : "");
+                document.body.appendChild(flash);
+                setTimeout(() => flash.remove(), 650);
+                return;
+            }
+
+            if (fx === "ripple") {
+                const ring = document.createElement("div");
+                ring.className = "click-ripple-ring";
+                ring.style.left = `${x}px`;
+                ring.style.top = `${y}px`;
+                document.body.appendChild(ring);
+                setTimeout(() => ring.remove(), 700);
+                return;
+            }
+
+            const glyphs = {
+                sparkles: ["✨", "✦", "✧", "⋆"],
+                burst: ["⭐", "🌟", "✦", "✨"],
+                fireworks: ["🎆", "🎇", "✨", "💥", "⭐"],
+                hearts: ["💖", "💕", "💗", "❤️"],
+                petals: ["🌸", "🌺", "🌹", "💮"],
+                confetti: ["🎉", "🎊", "✨", "🔸", "🔹", "🟡"],
+                bubbles: ["🫧", "⚪", "🔵", "✨"],
+                diamonds: ["💎", "✦", "✧", "🔹"],
+                butterflies: ["🦋", "✨", "💫"],
+                snow: ["❄️", "❅", "✦", "✨"],
+                glow: ["✨", "💫", "🌟", "✧"]
+            }[fx] || ["✨", "✦", "✧"];
+
+            const count = (fx === "fireworks" || fx === "confetti" || fx === "burst") ? 22 : 16;
+            const isFall = fx === "petals" || fx === "snow";
+            const isFloat = fx === "bubbles" || fx === "butterflies";
+
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement("span");
+                p.className = "sparkle-particle" + (isFall ? " fall-mode" : isFloat ? " float-mode" : "");
+                p.textContent = glyphs[i % glyphs.length];
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+                const dist = 50 + Math.random() * 100;
+                p.style.left = `${x}px`;
+                p.style.top = `${y}px`;
+                p.style.fontSize = `${14 + Math.random() * 16}px`;
+                p.style.setProperty("--tx", `${isFall || isFloat ? (Math.random() - 0.5) * 160 : Math.cos(angle) * dist}px`);
+                p.style.setProperty("--ty", `${isFall ? 90 + Math.random() * 110 : isFloat ? -(90 + Math.random() * 110) : Math.sin(angle) * dist}px`);
+                p.style.setProperty("--rot", `${(Math.random() - 0.5) * 360}deg`);
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), isFall || isFloat ? 1350 : 950);
+            }
+
+            if (fx === "glow") {
+                const r1 = document.createElement("div");
+                r1.className = "click-ripple-ring";
+                r1.style.left = `${x}px`; r1.style.top = `${y}px`;
+                const r2 = document.createElement("div");
+                r2.className = "click-ripple-ring double-ring";
+                r2.style.left = `${x}px`; r2.style.top = `${y}px`;
+                document.body.appendChild(r1);
+                document.body.appendChild(r2);
+                setTimeout(() => { r1.remove(); r2.remove(); }, 1050);
+            }
+        }
+
+        function renderGallery(cfg) {
+            const grid = $("galleryGrid");
+            const photos = (cfg.gallery || []).filter(Boolean);
+            grid.innerHTML = photos.map((src, idx) => `<div class="gallery-item" data-index="${idx}"><img src="${src}" alt="Foto ${idx + 1}" loading="lazy" /></div>`).join("");
+            grid.querySelectorAll(".gallery-item").forEach((el) => el.addEventListener("click", (e) => {
+                const rect = el.getBoundingClientRect();
+                const cx = e.clientX || (rect.left + rect.width / 2);
+                const cy = e.clientY || (rect.top + rect.height / 2);
+                spawnGalleryClickEffect(EVENT_CONFIG.galleryClickEffect || "sparkles", cx, cy, el);
+                openLightbox(parseInt(el.dataset.index, 10));
+            }));
+        }
+
+        function renderGiftRegistry(cfg) {
+            const gr = cfg.giftRegistry || {};
+            $("giftRegistryMessage").textContent = gr.message || "";
+            const bankBox = $("giftBankBox");
+            if (gr.clabe && gr.clabe.trim()) {
+                bankBox.style.display = "block";
+                $("giftBankInfo").textContent = gr.bankInfo || "Transferencia bancaria";
+                $("giftBankClabe").textContent = gr.clabe.trim();
+            } else { bankBox.style.display = "none"; }
+
+            const links = [];
+            if (gr.store1Name && gr.store1Url) links.push({ name: gr.store1Name, url: gr.store1Url });
+            if (gr.store2Name && gr.store2Url) links.push({ name: gr.store2Name, url: gr.store2Url });
+            $("giftLinksContainer").innerHTML = links.map((l) => `<a class="btn btn-outline" href="${l.url}" target="_blank" rel="noopener"><i data-lucide="external-link" width="16" height="16"></i><span>${l.name}</span></a>`).join("");
+        }
+
+        function applySectionVisibility(cfg) {
+            const s = { ...DEFAULT_CONFIG.sections, ...(cfg.sections || {}) };
+            $("quoteSection").style.display = s.quote ? "block" : "none";
+            $("countdownSection").style.display = s.countdown ? "block" : "none";
+            $("ceremonyCard").style.display = s.ceremony ? "block" : "none";
+            $("receptionCard").style.display = s.reception ? "block" : "none";
+            $("locationsSection").style.display = (s.ceremony || s.reception) ? "block" : "none";
+            $("itinerarySection").style.display = (s.itinerary && (cfg.itinerary || []).length > 0) ? "block" : "none";
+            $("infoGridSection").style.display = s.infoGrid ? "block" : "none";
+            $("gallerySection").style.display = (s.gallery && (cfg.gallery || []).filter(Boolean).length > 0) ? "block" : "none";
+            $("giftRegistrySection").style.display = s.giftRegistry ? "block" : "none";
+            $("rsvp").style.display = s.rsvp ? "block" : "none";
+        }
+
+        function buildVeilStack(veils) {
+            const active = (Array.isArray(veils) ? veils : DEFAULT_VEILS)
+                .filter(v => v && v.enabled)
+                .map(v => {
+                    const rgba = hexToRgba(v.color || "#000000", (Number(v.opacity ?? 50) / 100).toFixed(2));
+                    return `linear-gradient(${rgba}, ${rgba})`;
+                });
+            return active.length ? active.join(", ") : "linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0))";
+        }
+
+        // Detecta automáticamente si la foto de ubicación es vertical u horizontal
+        // y la muestra completa dentro de un contenedor de medida fija.
+        function applyLocationPhotoOrientation(boxEl, imgEl, url) {
+            if (!boxEl || !imgEl) return;
+            const cleanUrl = String(url || "").trim();
+
+            if (!cleanUrl) {
+                boxEl.classList.remove("is-visible", "is-portrait", "is-landscape");
+                imgEl.removeAttribute("src");
+                return;
+            }
+
+            imgEl.onload = () => {
+                boxEl.classList.remove("is-portrait", "is-landscape");
+                if (imgEl.naturalHeight > imgEl.naturalWidth) {
+                    boxEl.classList.add("is-portrait");
+                } else {
+                    boxEl.classList.add("is-landscape");
+                }
+                boxEl.classList.add("is-visible");
+            };
+
+            imgEl.onerror = () => {
+                boxEl.classList.remove("is-visible", "is-portrait", "is-landscape");
+            };
+
+            imgEl.src = cleanUrl;
+        }
+
+        function applyConfig(cfg, broadcast = true) {
+            const r = document.documentElement.style;
+            r.setProperty("--bg-color", cfg.colors.bg);
+            r.setProperty("--card-bg", cfg.colors.card);
+            r.setProperty("--primary", cfg.colors.primary);
+            r.setProperty("--primary-dark", cfg.colors.primaryDark);
+            r.setProperty("--text-main", cfg.colors.textMain);
+            r.setProperty("--text-muted", cfg.colors.textMuted);
+            r.setProperty("--border", cfg.colors.border);
+            r.setProperty("--font-title", cfg.fonts.title);
+            r.setProperty("--font-body", cfg.fonts.body);
+            r.setProperty("--desktop-bg-image", `url('${cfg.desktopBgUrl}')`);
+            r.setProperty("--hero-bg-image", `url('${cfg.heroBgUrl}')`);
+
+            document.title = `Invitación Digital | ${cfg.title}`;
+            $("coverSubtitle").textContent = cfg.coverSubtitle;
+            $("coverTitle").innerHTML = cfg.coverTitle.replace(/\n/g, "<br>");
+            $("heroName").textContent = cfg.name;
+            $("heroDate").textContent = cfg.dateLabel;
+            $("quoteText").textContent = cfg.quote;
+            $("rsvpDeadline").textContent = cfg.rsvpDeadline;
+
+            applyLocationPhotoOrientation($("ceremonyPhotoBox"), $("ceremonyPhotoImg"), cfg.ceremonyPhotoUrl);
+            $("ceremonyTime").textContent = cfg.ceremonyTime;
+            $("ceremonyAddress").innerHTML = cfg.ceremonyAddress.replace(/\n/g, "<br>");
+            $("ceremonyMapBtn").href = cfg.ceremonyMap;
+
+            applyLocationPhotoOrientation($("receptionPhotoBox"), $("receptionPhotoImg"), cfg.receptionPhotoUrl);
+            $("receptionTime").textContent = cfg.receptionTime;
+            $("receptionAddress").innerHTML = cfg.receptionAddress.replace(/\n/g, "<br>");
+            $("receptionMapBtn").href = cfg.receptionMap;
+
+            if ($("musicSource").src !== cfg.musicUrl) { $("musicSource").src = cfg.musicUrl; $("bgMusic").load(); }
+
+            renderItinerary(cfg); renderGallery(cfg); renderGiftRegistry(cfg); applySectionVisibility(cfg);
+            renderFamily(cfg);
+            applyVisualStyles(cfg);
+            targetTime = new Date(cfg.dateISO).getTime();
+            updateCountdown();
+
+            const playerColor = hexToRgba(cfg.colors.primaryDark, "0.90");
+            r.setProperty("--player-bg", playerColor);
+
+            const bgList = getActivePageBgList(cfg);
+            const mainContainer = document.querySelector("main.container");
+            const bgStrip = $("pageBgStrip");
+            if (bgList.length > 0 && bgStrip) {
+                r.setProperty("--page-bg-stack", buildVeilStack(cfg.pageBgVeils));
+                bgStrip.innerHTML = bgList
+                    .map(url => `<div class="page-bg-slice" style="background-image: url('${url.replace(/'/g, "\\'")}')"></div>`)
+                    .join("");
+                mainContainer.classList.add("has-page-bg");
+                requestAnimationFrame(updateContinuousPageBgPosition);
+            } else if (bgStrip) {
+                bgStrip.innerHTML = "";
+                mainContainer.classList.remove("has-page-bg");
+            }
+
+            applyAutoContrast(cfg);
+
+            const hChar = $("heroCharImg");
+            hChar.style.display = cfg.heroCharUrl ? "block" : "none";
+            if (cfg.heroCharUrl) hChar.src = cfg.heroCharUrl;
+
+            const rChar = $("receptionCharImg");
+            rChar.style.display = cfg.receptionCharUrl ? "block" : "none";
+            if (cfg.receptionCharUrl) rChar.src = cfg.receptionCharUrl;
+
+            lucide.createIcons();
+            if (broadcast) pushPreviewUpdate(cfg);
+        }
+
+        function renderPageBgSlots() {
+            const wrap = $("pageBgSlotsContainer");
+            if (!wrap) return;
+            const urls = Array.isArray(EVENT_CONFIG.pageBgUrls) && EVENT_CONFIG.pageBgUrls.length === 4
+                ? EVENT_CONFIG.pageBgUrls
+                : [EVENT_CONFIG.pageBgUrl || "", "", "", ""];
+            EVENT_CONFIG.pageBgUrls = urls;
+
+            wrap.innerHTML = urls.map((url, i) => `
+        <div class="page-bg-slot">
+          <div class="page-bg-slot-head">
+            <span>Fondo ${i + 1}</span>
+            <button type="button" class="btn-del-sm" data-bg-clear="${i}" title="Quitar Fondo ${i + 1}">×</button>
+          </div>
+          <input type="url" data-bg-url="${i}" value="${url.replace(/"/g, "&quot;")}" placeholder="https://... o sube una imagen" style="width:100%; padding:9px 11px; border:1px solid #dcd3c5; border-radius:8px; font-size:0.9rem;" />
+          <div class="upload-row">
+            <label class="upload-btn">
+              <i data-lucide="image-plus" width="16" height="16"></i><span>Subir foto</span>
+              <input type="file" accept="image/*" data-bg-file="${i}" />
+            </label>
+          </div>
+        </div>
+      `).join("");
+
+            wrap.querySelectorAll("[data-bg-url]").forEach(el => {
+                el.addEventListener("input", () => {
+                    const i = parseInt(el.dataset.bgUrl, 10);
+                    EVENT_CONFIG.pageBgUrls[i] = el.value.trim();
+                    EVENT_CONFIG.pageBgUrl = EVENT_CONFIG.pageBgUrls.find(Boolean) || "";
+                    applyConfig(EVENT_CONFIG);
+                });
+            });
+
+            wrap.querySelectorAll("[data-bg-clear]").forEach(el => {
+                el.addEventListener("click", () => {
+                    const i = parseInt(el.dataset.bgClear, 10);
+                    EVENT_CONFIG.pageBgUrls[i] = "";
+                    EVENT_CONFIG.pageBgUrl = EVENT_CONFIG.pageBgUrls.find(Boolean) || "";
+                    renderPageBgSlots();
+                    applyConfig(EVENT_CONFIG);
+                });
+            });
+
+            wrap.querySelectorAll("[data-bg-file]").forEach(el => {
+                el.addEventListener("change", async (e) => {
+                    const file = e.target.files[0]; if (!file) return;
+                    const i = parseInt(el.dataset.bgFile, 10);
+                    adminStatus.classList.remove("error"); adminStatus.textContent = `Optimizando Fondo ${i + 1}...`;
+                    try {
+                        EVENT_CONFIG.pageBgUrls[i] = await compressImageToDataUrl(file, 1200, 0.78);
+                        EVENT_CONFIG.pageBgUrl = EVENT_CONFIG.pageBgUrls.find(Boolean) || "";
+                        renderPageBgSlots();
+                        applyConfig(EVENT_CONFIG);
+                        adminStatus.textContent = `Fondo ${i + 1} cargado. Pulsa "Guardar en Firebase".`;
+                    } catch (err) {
+                        adminStatus.classList.add("error"); adminStatus.textContent = "No se pudo procesar la imagen.";
+                    }
+                    e.target.value = "";
+                });
+            });
+            lucide.createIcons();
+        }
+
+        function renderVeilControls() {
+            const wrap = $("veilLayersContainer");
+            if (!wrap) return;
+            const veils = Array.isArray(EVENT_CONFIG.pageBgVeils) && EVENT_CONFIG.pageBgVeils.length === 4
+                ? EVENT_CONFIG.pageBgVeils
+                : JSON.parse(JSON.stringify(DEFAULT_VEILS));
+            EVENT_CONFIG.pageBgVeils = veils;
+
+            wrap.innerHTML = veils.map((v, i) => `
+        <div class="veil-layer-row">
+          <input type="checkbox" data-veil-en="${i}" ${v.enabled ? "checked" : ""} title="Activar velo ${i + 1}" />
+          <input type="color" data-veil-col="${i}" value="${v.color || "#000000"}" title="Color del velo ${i + 1}" />
+          <input type="range" data-veil-op="${i}" min="0" max="95" value="${v.opacity ?? 50}" />
+          <span class="veil-layer-pct" id="veilPct_${i}">${v.opacity ?? 50}%</span>
+        </div>
+      `).join("");
+
+            wrap.querySelectorAll("[data-veil-en]").forEach(el => {
+                el.addEventListener("change", () => {
+                    const idx = parseInt(el.dataset.veilEn, 10);
+                    EVENT_CONFIG.pageBgVeils[idx].enabled = el.checked;
+                    applyConfig(EVENT_CONFIG);
+                });
+            });
+            wrap.querySelectorAll("[data-veil-col]").forEach(el => {
+                el.addEventListener("input", () => {
+                    const idx = parseInt(el.dataset.veilCol, 10);
+                    EVENT_CONFIG.pageBgVeils[idx].color = el.value;
+                    applyConfig(EVENT_CONFIG);
+                });
+            });
+            wrap.querySelectorAll("[data-veil-op]").forEach(el => {
+                el.addEventListener("input", () => {
+                    const idx = parseInt(el.dataset.veilOp, 10);
+                    EVENT_CONFIG.pageBgVeils[idx].opacity = parseInt(el.value, 10) || 0;
+                    const pct = $(`veilPct_${idx}`);
+                    if (pct) pct.textContent = `${el.value}%`;
+                    applyConfig(EVENT_CONFIG);
+                });
+            });
+        }
+
+        const hasValidFirebaseUrl = () => FIREBASE_CONFIG.databaseURL && !FIREBASE_CONFIG.databaseURL.includes("TU-PROYECTO");
+
+        function saveEventToLocalIndex(id, title) {
+            try {
+                const list = JSON.parse(localStorage.getItem(EVENTS_INDEX_KEY) || "[]");
+                const cleanId = sanitizeEventId(id);
+                const existing = list.find(i => i.id === cleanId);
+                if (existing) { existing.title = title || existing.title; }
+                else { list.unshift({ id: cleanId, title: title || cleanId }); }
+                localStorage.setItem(EVENTS_INDEX_KEY, JSON.stringify(list));
+            } catch (e) { }
+        }
+
+        function removeEventFromLocalIndex(id) {
+            try {
+                const cleanId = sanitizeEventId(id);
+                const list = JSON.parse(localStorage.getItem(EVENTS_INDEX_KEY) || "[]").filter(i => i.id !== cleanId);
+                localStorage.setItem(EVENTS_INDEX_KEY, JSON.stringify(list));
+                localStorage.removeItem(getConfigCacheKey(cleanId));
+            } catch (e) { }
+        }
+
+        async function deleteEventById(id) {
+            const cleanId = sanitizeEventId(id);
+            if (!confirm(`¿Seguro que deseas eliminar la invitación "${cleanId}"? Esta acción no se puede deshacer.`)) return;
+
+            removeEventFromLocalIndex(cleanId);
+            if (hasValidFirebaseUrl()) {
+                try {
+                    await fetch(getEventRootDbUrl(cleanId), { method: "DELETE" });
+                } catch (err) {
+                    console.warn("No se pudo eliminar de Firebase:", err);
+                }
+            }
+
+            if (cleanId === CURRENT_EVENT_ID) {
+                let nextId = "xv-sofia";
+                try {
+                    const list = JSON.parse(localStorage.getItem(EVENTS_INDEX_KEY) || "[]");
+                    if (list.length > 0) nextId = list[0].id;
+                } catch (e) { }
+                await loadConfigFromFirebase(nextId);
+                fillAdminForm(EVENT_CONFIG);
+            }
+
+            await loadSavedEventsList();
+            adminStatus.classList.remove("error");
+            adminStatus.textContent = `Invitación "${cleanId}" eliminada.`;
+        }
+
+        async function loadSavedEventsList() {
+            const wrap = $("savedEventsList");
+            if (!wrap) return;
+            const map = new Map();
+            try {
+                JSON.parse(localStorage.getItem(EVENTS_INDEX_KEY) || "[]").forEach(i => map.set(i.id, i.title));
+            } catch (e) { }
+            if (!map.has(CURRENT_EVENT_ID)) map.set(CURRENT_EVENT_ID, EVENT_CONFIG.title || CURRENT_EVENT_ID);
+
+            if (hasValidFirebaseUrl()) {
+                try {
+                    const res = await fetch(getAllEventsDbUrl());
+                    if (res.ok) {
+                        const all = await res.json();
+                        if (all && typeof all === "object") {
+                            Object.entries(all).forEach(([id, val]) => {
+                                const t = val && val.config && val.config.title ? val.config.title : id;
+                                map.set(id, t);
+                            });
+                        }
+                    }
+                } catch (e) { }
+            }
+
+            wrap.innerHTML = Array.from(map.entries()).map(([id, title]) => `
+        <span class="event-chip-wrap ${id === CURRENT_EVENT_ID ? "active" : ""}">
+          <button type="button" class="event-chip" data-ev="${id}">${title} (${id})</button>
+          <button type="button" class="event-chip-del" data-del-ev="${id}" title="Eliminar invitación" aria-label="Eliminar ${id}">×</button>
+        </span>
+      `).join("") || `<span class="upload-hint">Aún no hay eventos guardados.</span>`;
+
+            wrap.querySelectorAll(".event-chip").forEach(btn => {
+                btn.addEventListener("click", async () => {
+                    const id = btn.dataset.ev;
+                    adminStatus.classList.remove("error"); adminStatus.textContent = `Cargando "${id}"...`;
+                    await loadConfigFromFirebase(id);
+                    fillAdminForm(EVENT_CONFIG);
+                    loadSavedEventsList();
+                    adminStatus.textContent = `Editando "${id}".`;
+                });
+            });
+
+            wrap.querySelectorAll(".event-chip-del").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    deleteEventById(btn.dataset.delEv);
+                });
+            });
+        }
+
+        async function loadConfigFromFirebase(eventId = CURRENT_EVENT_ID) {
+            CURRENT_EVENT_ID = sanitizeEventId(eventId);
+            let loadedLocal = false;
+            try {
+                const cached = localStorage.getItem(getConfigCacheKey(CURRENT_EVENT_ID));
+                if (cached) { EVENT_CONFIG = mergeConfig(DEFAULT_CONFIG, JSON.parse(cached)); loadedLocal = true; }
+            } catch (e) { }
+            if (!loadedLocal) EVENT_CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+            applyConfig(EVENT_CONFIG); updateLinkGeneratorUI();
+            await checkEventExpiration(EVENT_CONFIG);
+            if (!hasValidFirebaseUrl()) return;
+            try {
+                const res = await fetch(getEventDbUrl(CURRENT_EVENT_ID));
+                if (!res.ok) return;
+                const remote = await res.json();
+                if (remote) {
+                    EVENT_CONFIG = mergeConfig(DEFAULT_CONFIG, remote);
+                    localStorage.setItem(getConfigCacheKey(CURRENT_EVENT_ID), JSON.stringify(EVENT_CONFIG));
+                    saveEventToLocalIndex(CURRENT_EVENT_ID, EVENT_CONFIG.title);
+                    applyConfig(EVENT_CONFIG); updateLinkGeneratorUI();
+                    await checkEventExpiration(EVENT_CONFIG);
+                }
+            } catch (err) { console.warn("No se pudo cargar config de Firebase:", err); }
+        }
+
+        const guestFamily = params.get("familia") || EVENT_CONFIG.defaultFamily;
+        const maxPasses = Math.max(1, parseInt(params.get("pases"), 10) || EVENT_CONFIG.defaultPasses);
+        $("coverGuestLabel").textContent = `${guestFamily} • ${maxPasses} ${maxPasses === 1 ? "pase" : "pases"}`;
+        $("guestName").value = guestFamily;
+        const passesSelect = $("passesSelect");
+        for (let i = 1; i <= maxPasses; i++) {
+            const o = document.createElement("option");
+            o.value = i; o.textContent = `${i} ${i === 1 ? "persona" : "personas"}`;
+            if (i === maxPasses) o.selected = true;
+            passesSelect.appendChild(o);
+        }
+
+        const bgMusic = $("bgMusic"), musicBtn = $("musicBtn");
+        let isPlaying = false;
+        function updateMusicIcon(p) {
+            musicBtn.innerHTML = p ? '<i data-lucide="pause" width="22" height="22"></i>' : '<i data-lucide="music" width="22" height="22"></i>';
+            lucide.createIcons();
+        }
+        let toggleMusic = function (forcePlay = false) {
+            if (forcePlay || !isPlaying) {
+                bgMusic.play().then(() => { isPlaying = true; musicBtn.classList.add("playing"); updateMusicIcon(true); })
+                    .catch(() => { isPlaying = false; updateMusicIcon(false); });
+            } else { bgMusic.pause(); isPlaying = false; musicBtn.classList.remove("playing"); updateMusicIcon(false); }
+        };
+        $("openBtn").addEventListener("click", () => { $("cover").classList.add("hidden"); toggleMusic(true); });
+        musicBtn.addEventListener("click", () => toggleMusic(false));
+
+        function updateCountdown() {
+            const diff = targetTime - Date.now();
+            if (isNaN(diff) || diff <= 0) {
+                $("countdown").innerHTML = `<div style="grid-column: span 4; font-weight: 600; color: var(--on-bg-text);">¡Hoy es el gran día!</div>`;
+                if (!IS_PREVIEW && diff < -TWO_DAYS_MS) checkEventExpiration(EVENT_CONFIG);
+                return;
+            }
+            $("days").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+            $("hours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+            $("minutes").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+            $("seconds").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+        }
+        setInterval(updateCountdown, 1000);
+
+        $("calendarBtn").addEventListener("click", () => {
+            const cleanDate = EVENT_CONFIG.dateISO.replace(/[-:]/g, "").slice(0, 15);
+            const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", `SUMMARY:${EVENT_CONFIG.title}`, `DTSTART:${cleanDate}00`, `DTEND:${cleanDate.slice(0, 8)}T235900`, `LOCATION:${EVENT_CONFIG.receptionAddress.replace(/\n/g, ", ")}`, "DESCRIPTION:¡Acompáñanos a celebrar este día especial!", "END:VEVENT", "END:VCALENDAR"].join("\n");
+            const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+            const a = document.createElement("a"); a.href = url; a.download = `${CURRENT_EVENT_ID}.ics`; a.click(); URL.revokeObjectURL(url);
+        });
+
+        const lightbox = $("lightbox");
+        let lightboxDir = "next";
+        const LIGHTBOX_FX_CLASSES = [
+            "fx-fade", "fx-zoom", "fx-zoom-out", "fx-slide-next", "fx-slide-prev",
+            "fx-slide-up", "fx-slide-down", "fx-flip", "fx-flip-x", "fx-blur",
+            "fx-rotate", "fx-spiral", "fx-swing", "fx-curtain", "fx-curtain-v",
+            "fx-diamond", "fx-pop", "fx-glow-in", "fx-kenburns"
+        ];
+        function updateLightbox(direction = "next") {
+            const photos = (EVENT_CONFIG.gallery || []).filter(Boolean);
+            if (!photos.length) return;
+            currentLightboxIndex = (currentLightboxIndex + photos.length) % photos.length;
+            const imgEl = $("lightboxImg");
+            imgEl.classList.remove(...LIGHTBOX_FX_CLASSES);
+            void imgEl.offsetWidth;
+            imgEl.src = photos[currentLightboxIndex];
+            $("lightboxCounter").textContent = `${currentLightboxIndex + 1} / ${photos.length}`;
+            let tr = EVENT_CONFIG.galleryTransition || "zoom";
+            if (tr === "random") {
+                tr = LIGHTBOX_FX_CLASSES[Math.floor(Math.random() * LIGHTBOX_FX_CLASSES.length)].replace("fx-", "");
+            }
+            const fxClass = tr === "slide" ? (direction === "prev" ? "fx-slide-prev" : "fx-slide-next") : `fx-${tr}`;
+            imgEl.classList.add(fxClass);
+        }
+        function openLightbox(i) { currentLightboxIndex = i; updateLightbox("next"); lightbox.classList.add("open"); lucide.createIcons(); }
+        const closeLightbox = () => lightbox.classList.remove("open");
+        $("lightboxClose").addEventListener("click", closeLightbox);
+        $("lightboxPrev").addEventListener("click", () => { currentLightboxIndex--; updateLightbox("prev"); });
+        $("lightboxNext").addEventListener("click", () => { currentLightboxIndex++; updateLightbox("next"); });
+        lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+        document.addEventListener("keydown", (e) => {
+            if (!lightbox.classList.contains("open")) return;
+            if (e.key === "Escape") closeLightbox();
+            if (e.key === "ArrowLeft") { currentLightboxIndex--; updateLightbox("prev"); }
+            if (e.key === "ArrowRight") { currentLightboxIndex++; updateLightbox("next"); }
+        });
+        $("copyClabeBtn").addEventListener("click", () => {
+            const clabe = (EVENT_CONFIG.giftRegistry && EVENT_CONFIG.giftRegistry.clabe) || "";
+            if (!clabe) return;
+            navigator.clipboard.writeText(clabe).then(() => {
+                const b = $("copyClabeBtn"), old = b.innerHTML;
+                b.innerHTML = '<i data-lucide="check" width="14" height="14"></i><span>¡CLABE copiada!</span>'; lucide.createIcons();
+                setTimeout(() => { b.innerHTML = old; lucide.createIcons(); }, 1800);
+            });
+        });
+
+        const rsvpFormCard = $("rsvpFormCard"), passCard = $("passCard"), qrContainer = $("qrcode");
+        const STORAGE_KEY = `rsvp_${CURRENT_EVENT_ID}_` + guestFamily.toLowerCase().replace(/\s+/g, "_");
+        document.querySelectorAll('input[name="attendance"]').forEach((r) => r.addEventListener("change", () => {
+            const isYes = r.value === "yes";
+            $("optYes").classList.toggle("active", isYes); $("optNo").classList.toggle("active", !isYes);
+            $("passesGroup").style.display = isYes ? "block" : "none";
+        }));
+        function showPass(data) {
+            rsvpFormCard.style.display = "none"; passCard.classList.add("show");
+            $("passGuestName").textContent = data.name; qrContainer.innerHTML = "";
+            if (data.attendance === "yes") {
+                $("passBadge").innerHTML = '<i data-lucide="check-circle-2" width="15" height="15"></i> Asistencia confirmada';
+                $("passBadge").classList.remove("declined");
+                $("passDetails").textContent = `Pases confirmados: ${data.passes}`;
+                qrContainer.style.display = "flex";
+                $("passHint").textContent = "Presenta este código QR en la entrada del evento.";
+                new QRCode(qrContainer, { text: JSON.stringify({ evento: CURRENT_EVENT_ID, familia: data.name, pases: data.passes, codigo: data.code }), width: 170, height: 170, colorDark: EVENT_CONFIG.colors.textMain, colorLight: "#ffffff" });
+            } else {
+                $("passBadge").innerHTML = '<i data-lucide="x-circle" width="15" height="15"></i> No podrá asistir';
+                $("passBadge").classList.add("declined");
+                $("passDetails").textContent = "Gracias por avisarnos. ¡Te vamos a extrañar!";
+                qrContainer.style.display = "none";
+                $("passHint").textContent = "Si tus planes cambian, puedes modificar tu respuesta aquí.";
+            }
+            lucide.createIcons();
+        }
+        $("rsvpForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const att = document.querySelector('input[name="attendance"]:checked').value;
+            const data = { name: $("guestName").value.trim(), attendance: att, passes: att === "yes" ? parseInt(passesSelect.value, 10) : 0, message: $("guestMessage").value.trim(), code: "INV-" + Math.random().toString(36).substring(2, 8).toUpperCase(), timestamp: new Date().toISOString() };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); showPass(data);
+        });
+        $("editRsvpBtn").addEventListener("click", () => { passCard.classList.remove("show"); rsvpFormCard.style.display = "block"; });
+
+        if (!IS_PREVIEW) {
+            try { const s = localStorage.getItem(STORAGE_KEY); if (s) showPass(JSON.parse(s)); } catch (err) { localStorage.removeItem(STORAGE_KEY); }
+        }
+
+        const adminBackdrop = $("adminBackdrop"), adminStatus = $("adminStatus");
+        const paletteFamilySel = $("paletteFamily"), paletteChoiceSel = $("paletteChoice");
+
+        paletteFamilySel.innerHTML = PALETTE_GROUPS.map(g => `<option value="${g.key}">${g.label} (${g.items.length})</option>`).join("");
+
+        function renderPalettePreview(p) {
+            if (!p) return;
+            $("palettePreviewBar").innerHTML = [p.bg, p.border, p.primary, p.primaryDark, p.textMain].map((hex) => `<span style="background:${hex};" title="${hex}"></span>`).join("");
+        }
+        function populatePaletteChoices(familyKey, applyFirst = false) {
+            const list = COLOR_PALETTES[familyKey] || [];
+            paletteChoiceSel.innerHTML = list.map((p, idx) => `<option value="${idx}">${p.name}</option>`).join("");
+            if (list.length) { renderPalettePreview(list[0]); if (applyFirst) applySelectedPalette(familyKey, 0); }
+        }
+        function applySelectedPalette(familyKey, index) {
+            const p = (COLOR_PALETTES[familyKey] || [])[index];
+            if (!p) return;
+            EVENT_CONFIG.colors = { bg: p.bg, card: p.card, primary: p.primary, primaryDark: p.primaryDark, textMain: p.textMain, textMuted: p.textMuted, border: p.border };
+            $("cfgColorBg").value = p.bg; $("cfgColorCard").value = p.card; $("cfgColorPrimary").value = p.primary;
+            $("cfgColorPrimaryDark").value = p.primaryDark; $("cfgColorText").value = p.textMain; $("cfgColorMuted").value = p.textMuted;
+            renderPalettePreview(p); applyConfig(EVENT_CONFIG);
+            adminStatus.classList.remove("error"); adminStatus.textContent = `Temática "${p.name}" aplicada.`;
+        }
+        paletteFamilySel.addEventListener("change", () => populatePaletteChoices(paletteFamilySel.value, true));
+        paletteChoiceSel.addEventListener("change", () => applySelectedPalette(paletteFamilySel.value, parseInt(paletteChoiceSel.value, 10) || 0));
+        populatePaletteChoices(paletteFamilySel.value, false);
+
+        function buildPersonalInviteUrl(eventId, familyName, passesCount) {
+            const q = new URLSearchParams();
+            q.set("evento", sanitizeEventId(eventId));
+            if (familyName && familyName.trim()) q.set("familia", familyName.trim());
+            if (passesCount) q.set("pases", String(Math.max(1, parseInt(passesCount, 10) || 1)));
+            return `${window.location.origin + window.location.pathname}?${q.toString()}`;
+        }
+        function updateLinkGeneratorUI() {
+            if ($("currentEventUrlLabel")) $("currentEventUrlLabel").textContent = `${window.location.origin + window.location.pathname}?evento=${CURRENT_EVENT_ID}`;
+            if ($("generatedLinkText")) $("generatedLinkText").textContent = buildPersonalInviteUrl(CURRENT_EVENT_ID, $("genFamilyName")?.value.trim() || "Familia Invitada", $("genPasses")?.value || "2");
+        }
+        $("genFamilyName").addEventListener("input", updateLinkGeneratorUI);
+        $("genPasses").addEventListener("input", updateLinkGeneratorUI);
+        $("copyGenLinkBtn").addEventListener("click", () => navigator.clipboard.writeText($("generatedLinkText").textContent).then(() => { adminStatus.classList.remove("error"); adminStatus.textContent = "¡Enlace personalizado copiado!"; }));
+        $("sendWhatsappBtn").addEventListener("click", () => {
+            const fam = $("genFamilyName").value.trim() || "Familia Invitada", passes = parseInt($("genPasses").value, 10) || 2;
+            const msg = `¡Hola ${fam}! Te invitamos a ${EVENT_CONFIG.title || "nuestro evento"}. Tienes ${passes} ${passes === 1 ? "pase reservado" : "pases reservados"}. Abre tu invitación y confirma tu asistencia aquí:\n${$("generatedLinkText").textContent}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+        });
+        $("switchEventBtn").addEventListener("click", async () => {
+            const nextId = sanitizeEventId($("cfgEventId").value); $("cfgEventId").value = nextId;
+            adminStatus.classList.remove("error"); adminStatus.textContent = `Cargando evento "${nextId}"...`;
+            await loadConfigFromFirebase(nextId); fillAdminForm(EVENT_CONFIG);
+            saveEventToLocalIndex(nextId, EVENT_CONFIG.title);
+            loadSavedEventsList();
+            adminStatus.textContent = `Editando evento: "${nextId}". Si es nuevo, pulsa "Guardar en Firebase".`;
+        });
+
+        function renderAdminItineraryList() {
+            const wrap = $("adminItineraryList");
+            wrap.innerHTML = (EVENT_CONFIG.itinerary || []).map((item, idx) => `<div class="admin-itinerary-row"><div><strong>${item.time}</strong> — ${item.title}</div><button class="btn-del-sm" type="button" data-del-itin="${idx}">×</button></div>`).join("");
+            wrap.querySelectorAll(".btn-del-sm").forEach((btn) => btn.addEventListener("click", () => { EVENT_CONFIG.itinerary.splice(parseInt(btn.dataset.delItin, 10), 1); renderAdminItineraryList(); applyConfig(EVENT_CONFIG); }));
+        }
+        function renderAdminGalleryPreview() {
+            const wrap = $("adminGalleryPreview");
+            wrap.innerHTML = (EVENT_CONFIG.gallery || []).map((src, idx) => `<div class="admin-gallery-thumb"><img src="${src}" alt="Miniatura ${idx + 1}" /><button class="admin-thumb-del" type="button" data-del="${idx}">×</button></div>`).join("");
+            wrap.querySelectorAll(".admin-thumb-del").forEach((btn) => btn.addEventListener("click", () => { EVENT_CONFIG.gallery.splice(parseInt(btn.dataset.del, 10), 1); renderAdminGalleryPreview(); applyConfig(EVENT_CONFIG); }));
+        }
+
+        function fillAdminForm(cfg) {
+            $("cfgEventId").value = CURRENT_EVENT_ID; updateLinkGeneratorUI();
+            const s = { ...DEFAULT_CONFIG.sections, ...(cfg.sections || {}) };
+            ["Quote", "Family", "Countdown", "Ceremony", "Reception", "Itinerary", "InfoGrid", "Gallery", "GiftRegistry", "Rsvp"].forEach(k => $(`vis${k}`).checked = !!s[k[0].toLowerCase() + k.slice(1)]);
+
+            const f = { ...DEFAULT_CONFIG.family, ...(cfg.family || {}) };
+            $("cfgFamilySectionTitle").value = f.sectionTitle || "Con la bendición de";
+            $("cfgShowParents").checked = !!f.showParents;
+            $("cfgParentsTitle").value = f.parentsTitle || "Mis Padres";
+            $("cfgParentsNames").value = f.parentsNames || "";
+            $("cfgShowGPM").checked = !!f.showGrandparentsM;
+            $("cfgGPMTitle").value = f.grandparentsMTitle || "Abuelos Maternos";
+            $("cfgGPMNames").value = f.grandparentsMNames || "";
+            $("cfgShowGPP").checked = !!f.showGrandparentsP;
+            $("cfgGPPTitle").value = f.grandparentsPTitle || "Abuelos Paternos";
+            $("cfgGPPNames").value = f.grandparentsPNames || "";
+            $("cfgShowGodparents").checked = !!f.showGodparents;
+            $("cfgGodparentsTitle").value = f.godparentsTitle || "Mis Padrinos";
+            $("cfgGodparentsNames").value = f.godparentsNames || "";
+
+            const st = { ...DEFAULT_CONFIG.styles, ...(cfg.styles || {}) };
+            $("cfgCardStyle").value = st.card || "classic";
+            $("cfgIconStyle").value = st.icon || "circle";
+            $("cfgDividerStyle").value = st.divider || "line";
+            $("cfgBtnStyle").value = st.btn || "pill";
+            $("cfgPlayerStyle").value = st.player || "classic";
+
+            $("cfgTitle").value = cfg.title; $("cfgCoverSubtitle").value = cfg.coverSubtitle; $("cfgCoverTitle").value = cfg.coverTitle;
+            $("cfgName").value = cfg.name; $("cfgDateLabel").value = cfg.dateLabel; $("cfgDateISO").value = cfg.dateISO.slice(0, 16);
+            $("cfgQuote").value = cfg.quote; $("cfgRsvpDeadline").value = cfg.rsvpDeadline;
+            $("cfgColorBg").value = cfg.colors.bg; $("cfgColorCard").value = cfg.colors.card; $("cfgColorPrimary").value = cfg.colors.primary;
+            $("cfgColorPrimaryDark").value = cfg.colors.primaryDark; $("cfgColorText").value = cfg.colors.textMain; $("cfgColorMuted").value = cfg.colors.textMuted;
+            renderPalettePreview(cfg.colors);
+            $("cfgFontTitle").value = cfg.fonts.title; $("cfgFontBody").value = cfg.fonts.body;
+            $("cfgDesktopBg").value = cfg.desktopBgUrl; $("cfgHeroBg").value = cfg.heroBgUrl; $("cfgMusicUrl").value = cfg.musicUrl;
+            renderPageBgSlots();
+            renderVeilControls();
+            $("cfgHeroCharUrl").value = cfg.heroCharUrl || "";
+            $("cfgReceptionCharUrl").value = cfg.receptionCharUrl || "";
+            $("cfgYoutubeUrl").value = cfg.youtubeUrl || "";
+            $("cfgGalleryClickEffect").value = cfg.galleryClickEffect || "sparkles";
+            $("cfgGalleryTransition").value = cfg.galleryTransition || "zoom";
+            $("cfgCeremonyPhoto").value = cfg.ceremonyPhotoUrl || ""; $("cfgCeremonyTime").value = cfg.ceremonyTime; $("cfgCeremonyAddress").value = cfg.ceremonyAddress; $("cfgCeremonyMap").value = cfg.ceremonyMap;
+            $("cfgReceptionPhoto").value = cfg.receptionPhotoUrl || ""; $("cfgReceptionTime").value = cfg.receptionTime; $("cfgReceptionAddress").value = cfg.receptionAddress; $("cfgReceptionMap").value = cfg.receptionMap;
+            const gr = cfg.giftRegistry || {};
+            $("cfgGiftMessage").value = gr.message || ""; $("cfgGiftBankInfo").value = gr.bankInfo || ""; $("cfgGiftClabe").value = gr.clabe || "";
+            $("cfgGiftStore1Name").value = gr.store1Name || ""; $("cfgGiftStore1Url").value = gr.store1Url || "";
+            $("cfgGiftStore2Name").value = gr.store2Name || ""; $("cfgGiftStore2Url").value = gr.store2Url || "";
+            $("cfgAutoDeleteExpired").checked = !!cfg.autoDeleteExpired;
+            $("cfgAdminPin").value = cfg.adminPin || "1234";
+            renderAdminItineraryList(); renderAdminGalleryPreview();
+        }
+
+        function readAdminForm() {
+            return {
+                ...EVENT_CONFIG,
+                family: {
+                    sectionTitle: $("cfgFamilySectionTitle").value.trim(),
+                    showParents: $("cfgShowParents").checked,
+                    parentsTitle: $("cfgParentsTitle").value.trim(),
+                    parentsNames: $("cfgParentsNames").value,
+                    showGrandparentsM: $("cfgShowGPM").checked,
+                    grandparentsMTitle: $("cfgGPMTitle").value.trim(),
+                    grandparentsMNames: $("cfgGPMNames").value,
+                    showGrandparentsP: $("cfgShowGPP").checked,
+                    grandparentsPTitle: $("cfgGPPTitle").value.trim(),
+                    grandparentsPNames: $("cfgGPPNames").value,
+                    showGodparents: $("cfgShowGodparents").checked,
+                    godparentsTitle: $("cfgGodparentsTitle").value.trim(),
+                    godparentsNames: $("cfgGodparentsNames").value
+                },
+                styles: {
+                    card: $("cfgCardStyle").value,
+                    icon: $("cfgIconStyle").value,
+                    divider: $("cfgDividerStyle").value,
+                    btn: $("cfgBtnStyle").value,
+                    player: $("cfgPlayerStyle").value
+                },
+                sections: {
+                    quote: $("visQuote").checked, family: $("visFamily").checked, countdown: $("visCountdown").checked, ceremony: $("visCeremony").checked,
+                    reception: $("visReception").checked, itinerary: $("visItinerary").checked, infoGrid: $("visInfoGrid").checked,
+                    gallery: $("visGallery").checked, giftRegistry: $("visGiftRegistry").checked, rsvp: $("visRsvp").checked
+                },
+                title: $("cfgTitle").value.trim(), coverSubtitle: $("cfgCoverSubtitle").value.trim(), coverTitle: $("cfgCoverTitle").value,
+                name: $("cfgName").value.trim(), dateLabel: $("cfgDateLabel").value.trim(), dateISO: $("cfgDateISO").value || EVENT_CONFIG.dateISO,
+                quote: $("cfgQuote").value.trim(), rsvpDeadline: $("cfgRsvpDeadline").value.trim(),
+                ceremonyPhotoUrl: $("cfgCeremonyPhoto").value.trim(), ceremonyTime: $("cfgCeremonyTime").value.trim(), ceremonyAddress: $("cfgCeremonyAddress").value, ceremonyMap: $("cfgCeremonyMap").value.trim(),
+                receptionPhotoUrl: $("cfgReceptionPhoto").value.trim(), receptionTime: $("cfgReceptionTime").value.trim(), receptionAddress: $("cfgReceptionAddress").value, receptionMap: $("cfgReceptionMap").value.trim(),
+                autoDeleteExpired: $("cfgAutoDeleteExpired").checked,
+                adminPin: $("cfgAdminPin").value.trim() || "1234",
+                desktopBgUrl: $("cfgDesktopBg").value.trim(), heroBgUrl: $("cfgHeroBg").value.trim(), musicUrl: $("cfgMusicUrl").value.trim(),
+                pageBgUrls: EVENT_CONFIG.pageBgUrls,
+                pageBgUrl: (EVENT_CONFIG.pageBgUrls || []).find(Boolean) || "",
+                pageBgVeils: EVENT_CONFIG.pageBgVeils,
+                heroCharUrl: $("cfgHeroCharUrl").value.trim(),
+                receptionCharUrl: $("cfgReceptionCharUrl").value.trim(),
+                youtubeUrl: $("cfgYoutubeUrl").value.trim(),
+                galleryClickEffect: $("cfgGalleryClickEffect").value || "sparkles",
+                galleryTransition: $("cfgGalleryTransition").value || "zoom",
+                colors: { ...EVENT_CONFIG.colors, bg: $("cfgColorBg").value, card: $("cfgColorCard").value, primary: $("cfgColorPrimary").value, primaryDark: $("cfgColorPrimaryDark").value, textMain: $("cfgColorText").value, textMuted: $("cfgColorMuted").value },
+                fonts: { title: $("cfgFontTitle").value, body: $("cfgFontBody").value },
+                giftRegistry: { message: $("cfgGiftMessage").value.trim(), bankInfo: $("cfgGiftBankInfo").value.trim(), clabe: $("cfgGiftClabe").value.trim(), store1Name: $("cfgGiftStore1Name").value.trim(), store1Url: $("cfgGiftStore1Url").value.trim(), store2Name: $("cfgGiftStore2Name").value.trim(), store2Url: $("cfgGiftStore2Url").value.trim() }
+            };
+        }
+
+        // CONSERVA TRANSPARENCIA EN PNG Y WEBP
+        function compressImageToDataUrl(file, maxWidth = 1200, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                const isTransparentType = file && (
+                    file.type === "image/png" ||
+                    file.type === "image/webp" ||
+                    /\.png$/i.test(file.name || "")
+                );
+                const reader = new FileReader(); reader.onerror = reject;
+                reader.onload = () => {
+                    const img = new Image(); img.onerror = reject;
+                    img.onload = () => {
+                        const scale = Math.min(1, maxWidth / img.width), canvas = document.createElement("canvas");
+                        canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext("2d");
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        if (isTransparentType) {
+                            resolve(canvas.toDataURL("image/png"));
+                        } else {
+                            resolve(canvas.toDataURL("image/jpeg", quality));
+                        }
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function bindImageUpload(fileInputId, targetUrlInputId, maxWidth) {
+            $(fileInputId).addEventListener("change", async (e) => {
+                const file = e.target.files[0]; if (!file) return;
+                adminStatus.classList.remove("error"); adminStatus.textContent = "Optimizando imagen...";
+                try { $(targetUrlInputId).value = await compressImageToDataUrl(file, maxWidth, 0.78); EVENT_CONFIG = readAdminForm(); applyConfig(EVENT_CONFIG); adminStatus.textContent = "Foto cargada. Pulsa \"Guardar en Firebase\"."; }
+                catch (err) { adminStatus.classList.add("error"); adminStatus.textContent = "No se pudo procesar la imagen."; }
+                e.target.value = "";
+            });
+        }
+        bindImageUpload("uploadDesktopBg", "cfgDesktopBg", 1400);
+        bindImageUpload("uploadHeroBg", "cfgHeroBg", 1080);
+        bindImageUpload("uploadCeremonyPhoto", "cfgCeremonyPhoto", 900);
+        bindImageUpload("uploadReceptionPhoto", "cfgReceptionPhoto", 900);
+        bindImageUpload("uploadHeroChar", "cfgHeroCharUrl", 600);
+        bindImageUpload("uploadReceptionChar", "cfgReceptionCharUrl", 600);
+
+        let ytPlayer = null;
+        let ytApiReady = false;
+        let currentYtVideoId = "";
+        let ytPendingPlay = false;
+
+        function extractYoutubeId(url) {
+            if (!url) return "";
+            const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            return m ? m[1] : "";
+        }
+
+        function syncPlayerVisuals(playing) {
+            const topPlayer = $("topPlayer");
+            const topPlayBtn = $("topPlayBtn");
+            topPlayer.classList.toggle("is-playing", playing);
+            topPlayBtn.innerHTML = playing
+                ? '<i data-lucide="pause" width="20" height="20"></i><span class="top-player-label" id="topPlayLabel">Pausar</span>'
+                : '<i data-lucide="play" width="20" height="20"></i><span class="top-player-label" id="topPlayLabel">Música</span>';
+            musicBtn.classList.toggle("playing", playing);
+            musicBtn.innerHTML = playing
+                ? '<i data-lucide="pause" width="22" height="22"></i>'
+                : '<i data-lucide="music" width="22" height="22"></i>';
+            lucide.createIcons();
+        }
+
+        window.onYouTubeIframeAPIReady = () => {
+            ytApiReady = true;
+            const vid = extractYoutubeId(EVENT_CONFIG.youtubeUrl);
+            if (vid) initYoutubePlayer(vid);
+        };
+        const ytScript = document.createElement("script");
+        ytScript.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(ytScript);
+
+        function initYoutubePlayer(videoId) {
+            if (!ytApiReady || !videoId) return;
+            if (ytPlayer && currentYtVideoId === videoId) return;
+            currentYtVideoId = videoId;
+
+            if (window.location.protocol === "file:") {
+                console.warn("YouTube IFrame API no funciona desde file://. Usa localhost o GitHub Pages.");
+                return;
+            }
+
+            if (ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+                ytPlayer.loadVideoById(videoId);
+                if (ytPendingPlay) {
+                    ytPlayer.unMute();
+                    ytPlayer.setVolume(100);
+                    ytPlayer.playVideo();
+                }
+                return;
+            }
+
+            const playerVars = {
+                autoplay: 0,
+                controls: 0,
+                loop: 1,
+                playlist: videoId,
+                playsinline: 1,
+                enablejsapi: 1
+            };
+            if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+                playerVars.origin = window.location.origin;
+            }
+
+            ytPlayer = new YT.Player("ytPlayer", {
+                height: "120",
+                width: "200",
+                videoId,
+                playerVars,
+                events: {
+                    onReady: (e) => {
+                        e.target.unMute();
+                        e.target.setVolume(100);
+                        if (ytPendingPlay) {
+                            ytPendingPlay = false;
+                            e.target.playVideo();
+                        }
+                    },
+                    onStateChange: (e) => {
+                        const playing = e.data === YT.PlayerState.PLAYING;
+                        isPlaying = playing;
+                        syncPlayerVisuals(playing);
+                    },
+                    onError: (e) => {
+                        isPlaying = false;
+                        syncPlayerVisuals(false);
+                        if (e.data === 101 || e.data === 150) {
+                            alert("Este video de YouTube bloquea su reproducción fuera de YouTube (copyright). Prueba con otra versión o usa un archivo MP3.");
+                        } else if (e.data === 2 || e.data === 100) {
+                            alert("El enlace de YouTube no es válido o el video no existe/es privado.");
+                        }
+                    }
+                }
+            });
+        }
+
+        toggleMusic = function (forcePlay = false) {
+            const ytId = extractYoutubeId(EVENT_CONFIG.youtubeUrl);
+            if (ytId) {
+                bgMusic.pause();
+                const wantPlay = forcePlay || !isPlaying;
+                ytPendingPlay = wantPlay;
+                if (!ytPlayer || currentYtVideoId !== ytId) {
+                    initYoutubePlayer(ytId);
+                    return;
+                }
+                if (ytPlayer && typeof ytPlayer.playVideo === "function") {
+                    if (wantPlay) {
+                        ytPlayer.unMute();
+                        ytPlayer.setVolume(100);
+                        ytPlayer.playVideo();
+                        isPlaying = true;
+                    } else {
+                        ytPlayer.pauseVideo();
+                        isPlaying = false;
+                    }
+                    syncPlayerVisuals(isPlaying);
+                }
+                return;
+            }
+
+            if (forcePlay || !isPlaying) {
+                bgMusic.play()
+                    .then(() => { isPlaying = true; syncPlayerVisuals(true); })
+                    .catch(() => { isPlaying = false; syncPlayerVisuals(false); });
+            } else {
+                bgMusic.pause();
+                isPlaying = false;
+                syncPlayerVisuals(false);
+            }
+        };
+
+        $("topPlayBtn").addEventListener("click", () => toggleMusic(false));
+
+        $("addItinBtn").addEventListener("click", () => {
+            const time = $("newItinTime").value.trim(), title = $("newItinTitle").value.trim(), desc = $("newItinDesc").value.trim(), icon = $("newItinIcon").value;
+            if (!time || !title) { adminStatus.classList.add("error"); adminStatus.textContent = "Escribe la hora y la actividad."; return; }
+            if (!Array.isArray(EVENT_CONFIG.itinerary)) EVENT_CONFIG.itinerary = [];
+            EVENT_CONFIG.itinerary.push({ time, title, desc, icon });
+            $("newItinTime").value = ""; $("newItinTitle").value = ""; $("newItinDesc").value = "";
+            renderAdminItineraryList(); applyConfig(EVENT_CONFIG); adminStatus.classList.remove("error"); adminStatus.textContent = "Actividad agregada. Pulsa \"Guardar en Firebase\".";
+        });
+        $("addGalleryUrlBtn").addEventListener("click", () => {
+            const url = $("newGalleryUrl").value.trim(); if (!url) return;
+            if (!Array.isArray(EVENT_CONFIG.gallery)) EVENT_CONFIG.gallery = [];
+            EVENT_CONFIG.gallery.push(url); $("newGalleryUrl").value = "";
+            renderAdminGalleryPreview(); applyConfig(EVENT_CONFIG); adminStatus.classList.remove("error"); adminStatus.textContent = "Foto agregada. Pulsa \"Guardar en Firebase\".";
+        });
+        $("uploadGalleryPhotos").addEventListener("change", async (e) => {
+            const files = Array.from(e.target.files || []); if (!files.length) return;
+            if (!Array.isArray(EVENT_CONFIG.gallery)) EVENT_CONFIG.gallery = [];
+            adminStatus.classList.remove("error"); adminStatus.textContent = `Optimizando ${files.length} foto(s)...`;
+            try { for (const f of files) EVENT_CONFIG.gallery.push(await compressImageToDataUrl(f, 900, 0.76)); renderAdminGalleryPreview(); applyConfig(EVENT_CONFIG); adminStatus.textContent = "Foto(s) agregadas. Pulsa \"Guardar en Firebase\"."; }
+            catch (err) { adminStatus.classList.add("error"); adminStatus.textContent = "No se pudieron procesar las fotos."; }
+            e.target.value = "";
+        });
+        $("uploadMusic").addEventListener("change", (e) => {
+            const file = e.target.files[0]; if (!file) return;
+            if (file.size > 3.5 * 1024 * 1024) { adminStatus.classList.add("error"); adminStatus.textContent = "El audio pesa más de 3.5 MB. Usa uno más corto o pega una URL."; e.target.value = ""; return; }
+            adminStatus.classList.remove("error"); adminStatus.textContent = "Cargando música...";
+            const reader = new FileReader();
+            reader.onload = () => { $("cfgMusicUrl").value = reader.result; EVENT_CONFIG = readAdminForm(); applyConfig(EVENT_CONFIG); adminStatus.textContent = "Música cargada. Pulsa \"Guardar en Firebase\"."; };
+            reader.onerror = () => { adminStatus.classList.add("error"); adminStatus.textContent = "Error al leer el archivo de audio."; };
+            reader.readAsDataURL(file); e.target.value = "";
+        });
+
+        $("clearLocalRsvpBtn").addEventListener("click", () => {
+            localStorage.removeItem(STORAGE_KEY);
+            passCard.classList.remove("show");
+            rsvpFormCard.style.display = "block";
+            adminStatus.classList.remove("error");
+            adminStatus.textContent = "Confirmación local borrada. Ya puedes volver a probar el formulario.";
+        });
+
+        function openPreviewFrame() {
+            const frame = $("livePreviewFrame");
+            if (!frame || IS_PREVIEW) return;
+            const url = `${window.location.pathname}?evento=${encodeURIComponent(CURRENT_EVENT_ID)}&preview=1`;
+            if (!frame.src || frame.src === "about:blank") {
+                frame.src = url;
+                frame.onload = () => pushPreviewUpdate(EVENT_CONFIG);
+            } else {
+                pushPreviewUpdate(EVENT_CONFIG);
+            }
+        }
+        $("refreshPreviewBtn").addEventListener("click", () => {
+            const frame = $("livePreviewFrame");
+            frame.src = `${window.location.pathname}?evento=${encodeURIComponent(CURRENT_EVENT_ID)}&preview=1`;
+            frame.onload = () => pushPreviewUpdate(EVENT_CONFIG);
+        });
+
+        function openAdminDrawer() {
+            adminBackdrop.classList.add("open");
+            $("pinError").textContent = ""; adminStatus.textContent = ""; adminStatus.classList.remove("error");
+            openPreviewFrame();
+            loadSavedEventsList();
+            lucide.createIcons();
+        }
+        $("openAdminBtn").addEventListener("click", openAdminDrawer);
+        $("expiredAdminBtn").addEventListener("click", openAdminDrawer);
+        $("closeAdminBtn").addEventListener("click", () => adminBackdrop.classList.remove("open"));
+        adminBackdrop.addEventListener("click", (e) => { if (e.target === adminBackdrop) adminBackdrop.classList.remove("open"); });
+
+        function unlockAdmin() {
+            if ($("pinInput").value.trim() === String(EVENT_CONFIG.adminPin || "1234")) {
+                $("pinGate").style.display = "none"; $("adminFormWrap").style.display = "block"; $("adminFooter").style.display = "flex";
+                fillAdminForm(EVENT_CONFIG);
+                loadSavedEventsList();
+                openPreviewFrame();
+            } else { $("pinError").textContent = "PIN incorrecto."; }
+        }
+        $("unlockAdminBtn").addEventListener("click", unlockAdmin);
+        $("pinInput").addEventListener("keydown", (e) => { if (e.key === "Enter") unlockAdmin(); });
+
+        const skipIds = new Set(["cfgEventId", "genFamilyName", "genPasses", "paletteFamily", "paletteChoice"]);
+        const onAdminEdit = (e) => {
+            if (skipIds.has(e.target.id)) return;
+            if (e.target.dataset.bgUrl !== undefined || e.target.dataset.bgFile !== undefined) return;
+            EVENT_CONFIG = readAdminForm();
+            renderPalettePreview(EVENT_CONFIG.colors);
+            applyConfig(EVENT_CONFIG);
+            checkEventExpiration(EVENT_CONFIG);
+        };
+        $("adminFormWrap").addEventListener("input", onAdminEdit);
+        $("adminFormWrap").addEventListener("change", onAdminEdit);
+
+        $("saveFirebaseBtn").addEventListener("click", async () => {
+            EVENT_CONFIG = readAdminForm(); applyConfig(EVENT_CONFIG);
+            await checkEventExpiration(EVENT_CONFIG);
+            try { localStorage.setItem(getConfigCacheKey(CURRENT_EVENT_ID), JSON.stringify(EVENT_CONFIG)); } catch (e) { }
+            saveEventToLocalIndex(CURRENT_EVENT_ID, EVENT_CONFIG.title);
+            loadSavedEventsList();
+            if (!hasValidFirebaseUrl()) { adminStatus.classList.add("error"); adminStatus.textContent = "Guardado local. Falta configurar databaseURL de Firebase."; return; }
+            adminStatus.classList.remove("error"); adminStatus.textContent = `Guardando "${CURRENT_EVENT_ID}" en Firebase...`;
+            try {
+                const res = await fetch(getEventDbUrl(CURRENT_EVENT_ID), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(EVENT_CONFIG) });
+                if (!res.ok) throw new Error("Error HTTP " + res.status);
+                adminStatus.textContent = `Evento "${CURRENT_EVENT_ID}" guardado en Firebase.`;
+            } catch (err) { adminStatus.classList.add("error"); adminStatus.textContent = "Error al guardar en Firebase. Revisa tus reglas o URL."; }
+        });
+
+        $("resetConfigBtn").addEventListener("click", () => {
+            EVENT_CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG)); fillAdminForm(EVENT_CONFIG); applyConfig(EVENT_CONFIG);
+            localStorage.removeItem(getConfigCacheKey(CURRENT_EVENT_ID)); adminStatus.classList.remove("error"); adminStatus.textContent = "Diseño restablecido (pulsa Guardar para subirlo).";
+        });
+
+        // =========================================================================
+        // WHATSAPP DEL ORGANIZADOR + INVITACIÓN ABIERTA + LISTA MASIVA
+        // =========================================================================
+        let lastRsvpData = null;
+
+        function formatWhatsappNumber(raw) {
+            const digits = String(raw || "").replace(/\D/g, "");
+            if (digits.length === 10) return "52" + digits;
+            return digits;
+        }
+
+        function refreshOpenInviteUI(cfg) {
+            const hasFamilyParam = params.has("familia") && params.get("familia").trim() !== "";
+            const hasPassesParam = params.has("pases");
+            const isGeneralLink = !hasFamilyParam && !hasPassesParam;
+
+            if (isGeneralLink && cfg.openInviteEnabled) {
+                const maxP = Math.max(1, parseInt(cfg.openInviteMaxPasses, 10) || 5);
+                $("coverGuestLabel").textContent = "¡Estás invitado!";
+                if (!localStorage.getItem(STORAGE_KEY)) {
+                    $("guestName").value = "";
+                    $("guestName").placeholder = "Escribe tu nombre o familia";
+                }
+                const sel = $("passesSelect");
+                sel.innerHTML = "";
+                for (let i = 1; i <= maxP; i++) {
+                    const o = document.createElement("option");
+                    o.value = i;
+                    o.textContent = `${i} ${i === 1 ? "persona" : "personas"}`;
+                    if (i === 1) o.selected = true;
+                    sel.appendChild(o);
+                }
+            }
+        }
+
+        function updateRsvpWhatsappButton(data) {
+            lastRsvpData = data;
+            const btn = $("sendRsvpWhatsappBtn");
+            if (!btn) return;
+            const phone = formatWhatsappNumber(EVENT_CONFIG.organizerWhatsapp);
+            if (phone) {
+                btn.style.display = "inline-flex";
+            } else {
+                btn.style.display = "none";
+            }
+        }
+
+        $("sendRsvpWhatsappBtn").addEventListener("click", () => {
+            if (!lastRsvpData) return;
+            const phone = formatWhatsappNumber(EVENT_CONFIG.organizerWhatsapp);
+            if (!phone) return;
+            const evTitle = EVENT_CONFIG.title || "el evento";
+            let msg = "";
+            if (lastRsvpData.attendance === "yes") {
+                msg = `✨ *Confirmación de asistencia* ✨\nHola, somos *${lastRsvpData.name}*.\nCon mucho cariño confirmamos la asistencia de *${lastRsvpData.passes} ${lastRsvpData.passes === 1 ? "persona" : "personas"}* a *${evTitle}*.\nCódigo de pase: *${lastRsvpData.code}*`;
+            } else {
+                msg = `Hola, somos *${lastRsvpData.name}*.\nLamentablemente no podremos asistir a *${evTitle}*. ¡Les deseamos lo mejor!`;
+            }
+            if (lastRsvpData.message && lastRsvpData.message.trim()) {
+                msg += `\n\nMensaje: "${lastRsvpData.message.trim()}"`;
+            }
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+        });
+
+        // Envolver showPass para mostrar el botón de WhatsApp automáticamente
+        const _originalShowPass = showPass;
+        showPass = function (data) {
+            _originalShowPass(data);
+            updateRsvpWhatsappButton(data);
+        };
+
+        // Envolver applyConfig para actualizar la invitación abierta y el botón de WhatsApp
+        const _originalApplyConfig = applyConfig;
+        applyConfig = function (cfg, broadcast = true) {
+            _originalApplyConfig(cfg, broadcast);
+            refreshOpenInviteUI(cfg);
+            if (lastRsvpData) updateRsvpWhatsappButton(lastRsvpData);
+        };
+
+        // Envolver fillAdminForm y readAdminForm para guardar los 3 campos nuevos
+        const _originalFillAdminForm = fillAdminForm;
+        fillAdminForm = function (cfg) {
+            _originalFillAdminForm(cfg);
+            if ($("cfgOrganizerWhatsapp")) $("cfgOrganizerWhatsapp").value = cfg.organizerWhatsapp || "";
+            if ($("cfgOpenInvite")) $("cfgOpenInvite").checked = cfg.openInviteEnabled !== false;
+            if ($("cfgOpenInviteMaxPasses")) $("cfgOpenInviteMaxPasses").value = cfg.openInviteMaxPasses || 5;
+            renderBulkGuestsList();
+        };
+
+        const _originalReadAdminForm = readAdminForm;
+        readAdminForm = function () {
+            return {
+                ..._originalReadAdminForm(),
+                organizerWhatsapp: ($("cfgOrganizerWhatsapp")?.value || "").trim(),
+                openInviteEnabled: $("cfgOpenInvite") ? $("cfgOpenInvite").checked : true,
+                openInviteMaxPasses: Math.max(1, parseInt($("cfgOpenInviteMaxPasses")?.value, 10) || 5)
+            };
+        };
+
+        $("copyGeneralLinkBtn").addEventListener("click", () => {
+            const url = `${window.location.origin + window.location.pathname}?evento=${CURRENT_EVENT_ID}`;
+            navigator.clipboard.writeText(url).then(() => {
+                adminStatus.classList.remove("error");
+                adminStatus.textContent = "¡Link general copiado! Compártelo en grupos de WhatsApp.";
+            });
+        });
+
+        // --- LISTA MASIVA DE INVITADOS ---
+        const getBulkStorageKey = () => `invitacion_bulk_${CURRENT_EVENT_ID}`;
+
+        function parseBulkGuests(rawText) {
+            return String(rawText || "")
+                .split(/\r?\n/)
+                .map(line => line.trim())
+                .filter(Boolean)
+                .map(line => {
+                    const m = line.match(/^(.*?)[,\-;|\t]\s*(\d+)\s*$/);
+                    if (m) return { name: m[1].trim(), passes: Math.max(1, parseInt(m[2], 10) || 1), sent: false };
+                    return { name: line, passes: 2, sent: false };
+                });
+        }
+
+        function saveBulkGuests(list) {
+            try { localStorage.setItem(getBulkStorageKey(), JSON.stringify(list)); } catch (e) { }
+        }
+
+        function loadBulkGuests() {
+            try {
+                const raw = localStorage.getItem(getBulkStorageKey());
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) { return []; }
+        }
+
+        function renderBulkGuestsList() {
+            const wrap = $("bulkGuestsList");
+            if (!wrap) return;
+            const list = loadBulkGuests();
+            if (!list.length) {
+                wrap.innerHTML = "";
+                return;
+            }
+            wrap.innerHTML = list.map((g, idx) => `
+                <div class="bulk-guest-row ${g.sent ? "is-sent" : ""}">
+                    <div class="bulk-guest-info">
+                        <input type="checkbox" data-bulk-sent="${idx}" ${g.sent ? "checked" : ""} title="Marcar como enviado" />
+                        <div class="bulk-guest-text">
+                            <strong>${g.name}</strong>
+                            <small>${g.passes} ${g.passes === 1 ? "pase" : "pases"}</small>
+                        </div>
+                    </div>
+                    <div class="bulk-guest-actions">
+                        <button type="button" class="bulk-btn bulk-btn-copy" data-bulk-copy="${idx}" title="Copiar enlace">Copiar</button>
+                        <button type="button" class="bulk-btn bulk-btn-wa" data-bulk-wa="${idx}" title="Enviar por WhatsApp">WhatsApp</button>
+                    </div>
+                </div>
+            `).join("");
+
+            wrap.querySelectorAll("[data-bulk-sent]").forEach(chk => {
+                chk.addEventListener("change", () => {
+                    const i = parseInt(chk.dataset.bulkSent, 10);
+                    const cur = loadBulkGuests();
+                    if (cur[i]) { cur[i].sent = chk.checked; saveBulkGuests(cur); renderBulkGuestsList(); }
+                });
+            });
+
+            wrap.querySelectorAll("[data-bulk-copy]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const i = parseInt(btn.dataset.bulkCopy, 10);
+                    const g = loadBulkGuests()[i];
+                    if (!g) return;
+                    const url = buildPersonalInviteUrl(CURRENT_EVENT_ID, g.name, g.passes);
+                    navigator.clipboard.writeText(url).then(() => {
+                        adminStatus.classList.remove("error");
+                        adminStatus.textContent = `Enlace de "${g.name}" copiado.`;
+                    });
+                });
+            });
+
+            wrap.querySelectorAll("[data-bulk-wa]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const i = parseInt(btn.dataset.bulkWa, 10);
+                    const cur = loadBulkGuests();
+                    const g = cur[i];
+                    if (!g) return;
+                    const url = buildPersonalInviteUrl(CURRENT_EVENT_ID, g.name, g.passes);
+                    const msg = `¡Hola ${g.name}! Te invitamos a ${EVENT_CONFIG.title || "nuestro evento"}. Tienes ${g.passes} ${g.passes === 1 ? "pase reservado" : "pases reservados"}. Abre tu invitación y confirma tu asistencia aquí:\n${url}`;
+                    g.sent = true;
+                    saveBulkGuests(cur);
+                    renderBulkGuestsList();
+                    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+                });
+            });
+        }
+
+        $("generateBulkListBtn").addEventListener("click", () => {
+            const raw = $("bulkGuestsInput").value;
+            const list = parseBulkGuests(raw);
+            if (!list.length) {
+                adminStatus.classList.add("error");
+                adminStatus.textContent = "Pega al menos una familia en el cuadro de texto.";
+                return;
+            }
+            saveBulkGuests(list);
+            renderBulkGuestsList();
+            adminStatus.classList.remove("error");
+            adminStatus.textContent = `Lista generada: ${list.length} familias listas para enviar.`;
+        });
+
+        if (params.get("admin") === "1" && !IS_PREVIEW) {
+            $("openAdminBtn").style.display = "inline-flex";
+            $("expiredAdminBtn").style.display = "inline-flex";
+            openAdminDrawer();
+        }
+        // Atajo de teclado para abrir el panel de administrador: Ctrl + Shift + A
+        document.addEventListener("keydown", (e) => {
+            if (IS_PREVIEW) return;
+            if ((e.altKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+                e.preventDefault();
+                $("openAdminBtn").style.display = "inline-flex";
+                $("expiredAdminBtn").style.display = "inline-flex";
+                openAdminDrawer();
+            }
+        });
+
+        loadConfigFromFirebase(CURRENT_EVENT_ID);
+    </script>
+</body>
+
+</html>
